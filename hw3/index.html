@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>פתרונות – חקירת פונקציות, כיתה י</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f6f8; --card:#fff; --ink:#1d2330; --muted:#5d6577; --line:#e2e5ec;
+  --blue:#2f6fde; --blue-soft:#eaf1fd; --orange:#e8590c; --orange-soft:#fff1e8;
+  --pos:#1f5fd0; --neg:#d32f2f; --zero:#7b3fb8; --ok:#1e8e4e; --ok-soft:#e8f6ee;
+  --hint:#9a6b00; --hint-soft:#fff8dc; --err:#b42318; --err-soft:#fdeceb; --hl:#fff1a8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171d; --card:#1d222b; --ink:#e8ebf1; --muted:#a3abbb; --line:#2f3644;
+    --blue:#6f9ef0; --blue-soft:#1f2b40; --orange:#ff8a4c; --orange-soft:#3a271c;
+    --pos:#79a8ff; --neg:#ff7b7b; --zero:#c79bf2; --ok:#5fd08f; --ok-soft:#1b3326;
+    --hint:#f3d36b; --hint-soft:#2f2a16; --err:#ff9a9a; --err-soft:#3b1d1d; --hl:#5a4d12;
+  }
+  :root:not([data-theme="light"]) .qimg, :root:not([data-theme="light"]) .lb img{ filter: invert(.9) hue-rotate(180deg); }
+}
+*{box-sizing:border-box}
+body{margin:0; background:var(--bg); color:var(--ink); font-family:'Assistant',system-ui,sans-serif; font-size:17px; line-height:1.6; padding-bottom:84px}
+.wrap{max-width:720px; margin:0 auto; padding:0 16px}
+
+/* ---------- math */
+.m{font-family:'Times New Roman',Times,serif; direction:ltr; unicode-bidi:isolate; font-size:1.12em}
+.or{unicode-bidi:isolate; direction:rtl; font-family:'Assistant',sans-serif; font-size:.85em; margin:0 .45em; color:var(--muted)}
+.fr{display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; margin:0 .12em; line-height:1.15}
+.fr>span:first-child{border-bottom:1.3px solid currentColor; padding:0 .2em .05em}
+.fr>span:last-child{padding:.05em .2em 0}
+.hl{background:var(--hl); border-radius:4px; padding:0 .15em}
+.eq{direction:ltr; text-align:center; font-family:'Times New Roman',Times,serif; font-size:1.18em; margin:6px 0; line-height:1.9; white-space:nowrap; overflow-x:auto; scrollbar-width:none}
+.eq .m{white-space:nowrap}
+.eq.lab{display:flex; justify-content:center; align-items:center; gap:10px; direction:rtl; flex-wrap:wrap}
+.eq.lab b{font-family:'Assistant',sans-serif; font-size:.82em}
+.eq.heb{direction:rtl; font-family:'Assistant',sans-serif; font-weight:800; font-size:1em}
+.eq .ok{color:var(--ok); font-family:'Assistant',sans-serif; font-weight:800; margin-inline-start:.4em}
+
+/* ---------- top */
+header.top{background:var(--blue); color:#fff; padding:16px 16px 14px}
+header.top h1{margin:0; font-size:1.35rem; font-weight:800; line-height:1.25}
+header.top p{margin:4px 0 0; opacity:.92; font-size:.95rem}
+nav.jump{position:sticky; top:0; z-index:5; background:var(--card); border-bottom:1px solid var(--line); box-shadow:0 2px 6px rgba(0,0,0,.05)}
+nav.jump .wrap{display:flex; gap:6px; overflow-x:auto; padding:8px 16px; scrollbar-width:none}
+nav.jump .wrap::-webkit-scrollbar{display:none}
+nav.jump button{flex:none; min-width:38px; min-height:38px; padding:0; border-radius:10px; background:var(--blue-soft); color:var(--blue); font-weight:800; border:2px solid transparent}
+nav.jump button.cur{background:var(--blue); color:#fff}
+nav.jump .sep{flex:none; width:1px; background:var(--line); margin:4px 2px}
+details.intro{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 14px; margin:14px 0 0}
+details.intro summary{font-weight:800; cursor:pointer}
+details.intro ol{margin:6px 0 0; padding-inline-start:22px}
+details.intro.ai{border-color:var(--orange); background:var(--orange-soft)}
+.small-note{color:var(--muted); font-size:.9rem}
+
+/* ---------- carousel */
+.where{display:flex; justify-content:space-between; align-items:baseline; margin:16px 2px 6px; color:var(--muted); font-weight:700; font-size:.95rem}
+.stage{position:relative; overflow:hidden; touch-action:pan-y pinch-zoom}
+.card{display:none; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.card.on{display:block}
+.card.in-next{animation:inNext .25s ease}
+.card.in-prev{animation:inPrev .25s ease}
+@keyframes inNext{from{opacity:0; transform:translateX(-40px)} to{opacity:1; transform:none}}
+@keyframes inPrev{from{opacity:0; transform:translateX(40px)} to{opacity:1; transform:none}}
+.card .head{display:flex; align-items:center; gap:10px; margin-bottom:10px}
+.card .num{background:var(--blue); color:#fff; font-weight:800; border-radius:10px; min-width:38px; height:38px; display:grid; place-items:center; font-size:1.1rem}
+.card .ttl{font-weight:800}
+.imgbox{position:relative; cursor:zoom-in; border-radius:8px; overflow:hidden; background:#fff; border:1px solid var(--line)}
+.qimg{display:block; width:100%; height:auto}
+.imgbox.small .qimg{max-width:380px; margin-inline-start:auto}
+.zoom-ic{position:absolute; bottom:6px; left:6px; width:34px; height:34px; border-radius:50%; background:rgba(29,35,48,.75); display:grid; place-items:center}
+.instr{margin-top:6px; color:var(--muted)}
+
+/* ---------- toggle buttons */
+.btns{display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:10px}
+.tg{font:inherit; font-weight:800; border-radius:12px; padding:8px 10px; cursor:pointer; min-height:40px; font-size:.88rem; line-height:1.2; padding:6px 4px; background:var(--card); border:2px solid currentColor; display:flex; align-items:center; justify-content:center; gap:8px; transition:background .15s, color .15s, box-shadow .15s}
+.tg .st{font-size:.75rem; font-weight:700; opacity:.75}
+.tg[aria-pressed="true"]{color:#fff !important; box-shadow:inset 0 3px 6px rgba(0,0,0,.25)}
+.t-hint{color:var(--hint)} .t-hint[aria-pressed="true"]{background:#b58300}
+.t-steps{color:var(--blue)} .t-steps[aria-pressed="true"]{background:var(--blue)}
+.t-final{color:var(--ok)} .t-final[aria-pressed="true"]{background:var(--ok)}
+.t-err{color:var(--err)} .t-err[aria-pressed="true"]{background:var(--err)}
+.t-ai{color:var(--orange)} .t-ai[aria-pressed="true"]{background:var(--orange)}
+
+/* ---------- panels */
+.panel{display:none; margin-top:12px; border-radius:12px; padding:12px 14px}
+.panel.open{display:block; animation:fade .2s ease}
+.panel h4{margin:0 0 6px; font-size:1rem}
+.p-hint{background:var(--hint-soft); border:2px solid #e6c65c}
+.p-steps{background:var(--blue-soft); border:2px solid var(--blue)}
+.p-final{background:var(--ok-soft); border:2px solid var(--ok)}
+.p-err{background:var(--err-soft); border:2px solid var(--err)}
+.p-ai{background:var(--orange-soft); border:2px solid var(--orange)}
+.step{display:none; background:var(--card); border-radius:10px; padding:10px 12px; margin:8px 0; border-inline-start:4px solid var(--blue)}
+.step.show{display:block; animation:fade .25s ease}
+.step .say{font-weight:600}
+.step.hint-step{border-inline-start-color:#c99a00; background:var(--hint-soft)}
+.step.hint-step .sn{color:var(--hint)}
+.final-box{margin-top:6px; color:var(--ok); font-size:.88rem; line-height:1.4}
+.final-box h4{margin:0; font-size:.85rem; font-weight:800}
+.final-box .fin{gap:0 8px}
+.final-box .eq{font-size:1.05em; margin:0; line-height:1.5}
+.final-box .fl{font-weight:700}
+.final-box .eq.heb{font-size:.95em; font-weight:700}
+.ai-note{margin:0 0 4px}
+.step .sn{font-weight:800; color:var(--blue); margin-inline-end:6px}
+.part{display:none; font-weight:800; margin:14px 0 2px; color:var(--orange)}
+.part.show{display:block}
+.step-ctl{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
+.b-next,.b-all{font:inherit; font-weight:800; border-radius:12px; padding:8px 14px; min-height:44px; cursor:pointer}
+.b-next{background:var(--blue); color:#fff; border:0; flex:1}
+.b-all{background:transparent; color:var(--blue); border:2px solid var(--blue)}
+.done-msg{display:none; font-weight:800; color:var(--ok); margin-top:6px}
+.fin{display:grid; grid-template-columns:auto 1fr; gap:4px 12px; align-items:center}
+.fin .fl{font-weight:800}
+.fin .eq{text-align:left; margin:2px 0}
+.err-item{background:var(--card); border-radius:10px; padding:8px 12px; margin:8px 0}
+.err-item .eq{text-align:right; direction:rtl; display:flex; gap:8px; align-items:center; justify-content:flex-start; flex-wrap:wrap; margin:2px 0}
+.err-item .mk{font-family:'Assistant',sans-serif; font-weight:800; font-size:.8em; min-width:3.6em}
+.err-item .w .mk{color:var(--err)} .err-item .w .m{color:var(--err); background:var(--err-soft); border-radius:6px; padding:0 .35em}
+.err-item .r .mk{color:var(--ok)}
+@keyframes fade{from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:none}}
+
+/* ---------- sections inside a question */
+.calm{margin:10px 0 0; padding:8px 12px; border-radius:10px; background:var(--blue-soft); font-weight:600; font-size:.98rem}
+.pt-tabs{display:grid; grid-template-columns:repeat(5,1fr); gap:5px}
+.pt-tabs button{font:inherit; border:2px solid var(--blue); background:var(--card); color:var(--blue); border-radius:10px; padding:4px 2px; min-height:58px; cursor:pointer; line-height:1.15; display:flex; flex-direction:column; align-items:center; justify-content:flex-start}
+.pt-tabs b{font-size:1.1rem} .pt-tabs span{font-size:.72rem; font-weight:700}
+.pt-tabs button[aria-pressed="true"]{background:var(--blue); color:#fff}
+.pt-tabs button.done:not([aria-pressed="true"]){border-color:var(--ok); color:var(--ok)}
+.pt{display:none} .pt.on{display:block}
+.pt h4{margin:12px 0 2px; color:var(--orange); font-size:1.05rem}
+table.s.dt{font-size:.95rem} table.s.dt td{height:34px; min-width:24px} table.s td.h.r{font-family:'Times New Roman',serif; font-size:1.1em; direction:ltr} table.s td.k{font-family:'Assistant',sans-serif; font-weight:700; font-size:.8em}
+table.s.dt.w3{font-size:.84rem} table.s.dt.w3 th,table.s.dt.w3 td{padding:3px 2px; min-width:0}
+.split .arr{display:block; width:100%; height:34px} .split .eq{margin:0}
+.split .cols{display:grid; grid-template-columns:1fr 1.5fr; direction:ltr} .split .cols>div{padding:0 4px; min-width:0} .split .cols>div+div{border-left:1.5px solid var(--line)}
+.eq sub{font-size:.68em; line-height:0}
+.done-msg .b-next{display:block; width:100%; margin-top:8px}
+.up{color:var(--ok); font-size:1.4em} .down{color:var(--orange); font-size:1.4em}
+table.s .ext{color:#8a4b2a}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) table.s .ext{color:#d9a07c} }
+
+/* ---------- tables, sketch */
+.tbl-wrap{overflow-x:auto; margin:6px 0}
+table.s{direction:ltr; border-collapse:collapse; margin:0 auto; font-size:.86rem; font-family:'Times New Roman',serif}
+table.s th, table.s td{border:1px solid var(--line); padding:4px 4px; text-align:center; background:var(--card); line-height:1.3}
+table.s th{background:var(--bg); white-space:nowrap}
+table.s td.h{font-weight:700; background:var(--bg); font-family:'Assistant',sans-serif; direction:rtl; font-size:.95em}
+table.s .tv{color:var(--muted); font-size:.85em}
+.pos{color:var(--pos); font-weight:800} .neg{color:var(--neg); font-weight:800} .zr{color:var(--zero); font-weight:800}
+.sketch{display:block; margin:6px auto; max-width:260px; width:100%; direction:ltr}
+
+/* ---------- AI */
+.prompt{white-space:pre-wrap; background:var(--card); border:1px dashed var(--orange); border-radius:10px; padding:10px 12px; font-size:.9rem; max-height:200px; overflow:auto}
+.ai-btns{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px}
+.ai-btns a, .ai-btns button{font:inherit; font-weight:800; text-decoration:none; border-radius:12px; padding:6px 8px; min-height:40px; font-size:.9rem; display:flex; align-items:center; justify-content:center; background:var(--card); color:var(--orange); border:2px solid var(--orange); cursor:pointer}
+
+/* ---------- bottom bar */
+.bar{position:fixed; bottom:0; left:0; right:0; background:var(--card); border-top:1px solid var(--line); box-shadow:0 -2px 8px rgba(0,0,0,.06); z-index:6}
+.bar .wrap{display:flex; align-items:center; gap:10px; padding:10px 16px}
+.bar button{font:inherit; font-weight:800; flex:1; min-height:48px; border-radius:12px; border:2px solid var(--blue); background:var(--card); color:var(--blue); cursor:pointer}
+.bar button.nx{background:var(--blue); color:#fff}
+.bar button:disabled{opacity:.35; cursor:default}
+.bar .cnt{flex:none; font-weight:800; color:var(--muted); min-width:56px; text-align:center}
+
+/* ---------- lightbox */
+.lb{position:fixed; inset:0; z-index:30; background:rgba(10,12,16,.92); display:none; overflow:auto; touch-action:pan-x pan-y pinch-zoom}
+.lb.on{display:block}
+.lb .inner{min-height:100%; display:flex; align-items:center; justify-content:center; padding:56px 8px 24px}
+.lb img{display:block; width:100%; max-width:1300px; height:auto; background:#fff; border-radius:6px; cursor:zoom-in}
+.lb.big img{width:200%; max-width:none; cursor:zoom-out}
+.lb.big .inner{justify-content:flex-start}
+.lb .x{position:fixed; top:10px; left:10px; width:44px; height:44px; border-radius:50%; border:0; background:#fff; color:#111; font-size:1.4rem; font-weight:800; cursor:pointer}
+.lb .tip{position:fixed; top:16px; right:14px; color:#fff; font-weight:700; font-size:.9rem}
+
+.toast{position:fixed; bottom:90px; left:50%; transform:translateX(-50%); background:#1d2330; color:#fff; padding:10px 18px; border-radius:12px; font-weight:700; opacity:0; transition:opacity .2s; pointer-events:none; z-index:40}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>פתרונות</h1>
+  <p>שלב אחרי שלב, עם הסברים וטעויות נפוצות</p>
+</div></header>
+<nav class="jump"><div class="wrap" id="jump"></div></nav>
+
+<main class="wrap">
+  <details class="intro">
+    <summary>איך משתמשים בדף הזה</summary>
+    <ol>
+      <li>קודם פותרים סעיף אחד לבד במחברת, ובודקים מול ה<b>תשובה הסופית</b> שמתחת לשאלה.</li>
+      <li>נתקעתם? זה קורה לכולם. לוחצים על <b>פתרון מפורט</b>, בוחרים <b>רק את הסעיף שבו נתקעתם</b>, ומתחילים מהרמז.</li>
+      <li>השלבים נפתחים אחד בכל פעם. ברגע שהבנתם איך ממשיכים, חוזרים למחברת.</li>
+      <li>מעבר בין תרגילים: החצים למטה, המספרים למעלה, או החלקה הצידה.</li>
+    </ol>
+  </details>
+  <details class="intro">
+    <summary>מה עושים בכל חקירה? תמיד אותם חמישה סעיפים</summary>
+    <ol style="list-style:none; padding:0">
+      <li><b>א. תחום הגדרה:</b> האם יש x במכנה או שורש? אם אין, התשובה היא כל x.</li>
+      <li><b>ב. נקודות קיצון:</b> גוזרים, מציבים 0 במקום הנגזרת, בונים טבלה, ומציבים בפונקציה כדי למצוא את y.</li>
+      <li><b>ג. עלייה וירידה:</b> עוברים על הטבלה חץ אחרי חץ. בלי חישוב חדש.</li>
+      <li><b>ד. חיתוך עם הצירים:</b> מציבים 0 במקום x, ואחר כך 0 במקום y.</li>
+      <li><b>ה. סקיצה:</b> מסמנים את הנקודות, מוסיפים כיפה בכל קיצון, ומחברים לפי החצים.</li>
+    </ol>
+  </details>
+  <details class="intro ai">
+    <summary>רוצים עזרה מ-AI? שיעזור, לא יפתור במקומכם</summary>
+    <p style="margin:6px 0">אם תכתבו לצ'אט "תפתור לי", תקבלו פתרון – ולא תלמדו כלום. במבחן לא יהיה AI.<br>
+    בכל שאלה יש כפתור <b>עזרה מ-AI</b> עם הוראה מוכנה. מעתיקים לצ'אט, והוא ישאל אתכם שאלות מנחות, צעד אחד בכל פעם.</p>
+    <p class="small-note" style="margin:0">גם AI טועה לפעמים. אם יצא לכם משהו שונה מה"תשובה הסופית" כאן – תאמינו לתשובה הסופית ושאלו את המורה.</p>
+  </details>
+
+  <div class="where"><span id="secName"></span><span id="secCount"></span></div>
+  <div class="stage" id="stage"></div>
+</main>
+
+<div class="bar"><div class="wrap">
+  <button id="prev" aria-label="השאלה הקודמת">→ הקודמת</button>
+  <span class="cnt" id="cnt"></span>
+  <button id="next" class="nx" aria-label="השאלה הבאה">הבאה ←</button>
+</div></div>
+
+<div class="lb" id="lb" role="dialog" aria-label="השאלה בהגדלה">
+  <button class="x" id="lbx" aria-label="סגירה">✕</button>
+  <span class="tip">לחיצה על התמונה – הגדלה נוספת</span>
+  <div class="inner"><img id="lbimg" alt=""></div>
+</div>
+<div class="toast" id="toast">הועתק! עכשיו מדביקים בצ'אט</div>
+
+<script>
+/* ===== notation in math strings =====
+   [a/b]  fraction with horizontal bar      {..}  highlight
+   _AB    subscript (1-2 capitals)          ' או '  Hebrew "or"
+   step equation lines:  'math'  |  'label|math'  |  '!Hebrew line'  |  {html:'...'}          */
+// ================================================== CONFIG (edit)
+const CONFIG = {
+  pageTitle: 'פתרונות – חקירת פונקציות, כיתה י',
+  title:     "פתרונות לשיעורי הבית: חקירת פונקציות – כיתה י'",
+  subtitle:  'כל סעיף בנפרד, שלב אחרי שלב, בקצב שלכם',
+  level:     "כיתה י', 4 יחידות",                       // used in the AI prompt
+  methods:   'נגזרת של פולינום, השוואת הנגזרת ל-0, טבלת סימנים של הנגזרת, הוצאת x כגורם משותף, הצבה במחשבון, פתרון משוואה ריבועית במחשבון (MODE 5 3) אחרי זיהוי a, b, c – בלי נוסחת השורשים ובלי נגזרת שנייה', // methods the AI may use
+  source:    'משיעורי הבית על חקירת פונקציות',                              // "שאלה N <source>"
+};
+document.title = CONFIG.pageTitle;
+document.querySelector('header.top h1').textContent = CONFIG.title;
+document.querySelector('header.top p').textContent = CONFIG.subtitle;
+
+const SECTIONS = [{name:'חקירת פונקציות פולינום', from:5, to:15}];
+
+// derivative table, minimal: rows x / y' / y. Without signs: empty table to fill in
+function derivTable(zeros, signs, kinds){
+  let head='<tr><th>x</th>', sg='<tr><td class="h r">y′</td>', gr='<tr><td class="h r">y</td>';
+  for(let i=0;i<=zeros.length;i++){
+    const up = signs && signs[i]==='+';
+    head += `<th>${i===0?'x &lt;':(i===zeros.length?'&lt; x':'&lt; x &lt;')}</th>`;
+    sg += `<td>${!signs?'':up?'<span class="pos">+</span>':'<span class="neg">−</span>'}</td>`;
+    gr += `<td class="${up?'up':'down'}">${!signs?'':up?'↗':'↘'}</td>`;
+    if(i<zeros.length){ head+=`<th class="ext">${zeros[i]}</th>`; sg+='<td class="zr">0</td>'; gr+=`<td class="ext k">${kinds?kinds[i]:''}</td>`; }
+  }
+  return {html:`<div class="tbl-wrap"><table class="s dt${zeros.length>2?" w3":""}">${head}</tr>${sg}</tr>${gr}</tr></table></div>`};
+}
+// 0 = a(b), an arrow from each factor to its own column. Arrows are drawn in fit()
+function split(a, b, L, R){
+  return {get html(){ return `<div class="split"><div class="eq"><span class="m">0 = <span class="f1">${math(a)}</span><span class="f2">(${math(b)})</span></span></div><svg class="arr"></svg>`+
+    `<div class="cols"><div>${L.map(eqLine).join('')}</div><div>${R.map(eqLine).join('')}</div></div></div>`; }};
+}
+function drawArrows(sp){
+  const svg=sp.querySelector('svg'), b=svg.getBoundingClientRect(), H=34, cols=sp.querySelectorAll('.cols>div');
+  if(!b.width) return;
+  const mid=e=>{const r=e.getBoundingClientRect(); return r.left+r.width/2-b.left;};
+  svg.setAttribute('viewBox',`0 0 ${b.width} ${H}`);
+  svg.innerHTML=[['.f1',0],['.f2',1]].map(([q,i])=>{
+    const x1=mid(sp.querySelector(q)), x2=mid(cols[i]), y1=2, y2=H-3, a=Math.atan2(y2-y1,x2-x1), p=d=>`${(x2-9*Math.cos(a+d)).toFixed(1)} ${(y2-9*Math.sin(a+d)).toFixed(1)}`;
+    return `<path d="M${x1} ${y1}L${x2} ${y2}M${p(.45)}L${x2} ${y2}L${p(-.45)}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;}).join('');
+}
+function sketch(f, x0, x1, y0, y1, pts){       // f=null: points only, with a small cap on each 'max' / 'min'
+  const W=240, H=200, sx=x=>(x-x0)/(x1-x0)*W, sy=y=>H-(y-y0)/(y1-y0)*H;
+  let s=`<svg class="sketch" viewBox="-14 -12 ${W+28} ${H+24}"><line x1="0" y1="${sy(0)}" x2="${W}" y2="${sy(0)}" stroke="currentColor" stroke-width="1.2"/><line x1="${sx(0)}" y1="0" x2="${sx(0)}" y2="${H}" stroke="currentColor" stroke-width="1.2"/>`+
+    `<text x="${W+4}" y="${sy(0)+4}" font-size="13" fill="currentColor">x</text><text x="${sx(0)-3}" y="-3" font-size="13" fill="currentColor">y</text>`;
+  if(f){ const P=[]; for(let i=0;i<=600;i++){const x=x0+(x1-x0)*i/600, y=f(x); if(y>=y0&&y<=y1) P.push(sx(x).toFixed(1)+' '+sy(y).toFixed(1));}
+    s+=`<path d="M${P.join('L')}" fill="none" stroke="#2f6fde" stroke-width="2.5"/>`; }
+  pts.forEach(([x,y,lab,dx,dy,cap])=>{ const X=sx(x), Y=sy(y), d=cap==='max'?11:-11;
+    if(cap) s+=`<path d="M${X-15} ${Y+d}Q${X} ${Y-d} ${X+15} ${Y+d}" fill="none" stroke="#2f6fde" stroke-width="2.5" stroke-linecap="round"/>`;
+    s+=`<circle cx="${X}" cy="${Y}" r="4" fill="${y===0?'#7b3fb8':'#8a4b2a'}"/><text x="${X+(dx||0)}" y="${Y+(dy||0)}" font-size="12.5" fill="currentColor" font-family="Times New Roman">${lab}</text>`; });
+  return {html:s+'</svg>'};
+}
+const PARTS = [['א','תחום הגדרה'],['ב','נקודות קיצון'],['ג','עלייה וירידה'],['ד','חיתוך עם הצירים'],['ה','סקיצה']];
+const ASK = 'חקרו את הפונקציה: א. מצאו את תחום ההגדרה. ב. מצאו את שיעורי נקודות המינימום והמקסימום. ג. מצאו את תחומי העלייה והירידה. ד. מצאו את שיעורי נקודות החיתוך עם הצירים. ה. שרטטו סקיצה של גרף הפונקציה. הפונקציה: ';
+const S=(say,...eq)=>({say,eq});
+const E=(t,w,r)=>({t,w,r});
+const P=(hint,steps,calm)=>({hint:[].concat(hint),steps,calm});
+
+// one test value: "put w in y' on the calculator, get v"
+const T=(w,v,x,s)=>S(`נציב במחשבון בנגזרת ${w} ונקבל ${v}. השיפוע ${s==='+'?'חיובי':'שלילי'}, לכן בטבלה ${s==='+'?'פלוס':'מינוס'}.`, `y′_(${x}) = ${s}`);
+const GOON='לא עוצרים בנקודה האחרונה. ממשיכים את הקו משני הצדדים עד קצה השרטוט, כי הפונקציה ממשיכה עד אינסוף.';
+
+const Q = [
+// ================================================== 5
+{n:5, img:'q5', title:'חקירת פונקציה ממעלה שלישית', text:ASK+'y = x³ − 6x².',
+ calm:'חקירה נראית ארוכה, אבל היא תמיד אותם חמישה סעיפים, באותו סדר. לוקחים סעיף אחד בכל פעם.',
+ parts:[
+  P('חפשו שני דברים: האם יש x במכנה? האם יש שורש?',[
+   S('אין x במכנה ואין שורש, ולכן אפשר להציב כל מספר. אין כאן מה לחשב.','!תחום ההגדרה: כל x'),
+  ],'סעיף אחד כבר מאחוריכם.'),
+  P('בנקודת קיצון השיפוע הוא 0. לכן גוזרים, ומציבים 0 במקום הנגזרת.',[
+   S('גוזרים כל איבר בנפרד: החזקה יורדת לפני ה-x, והחזקה החדשה קטנה ב-1.','y = x³ − 6x²','y′ = 3x² − 12x'),
+   S('בנקודת קיצון השיפוע הוא 0, לכן מציבים 0 במקום הנגזרת:','{0} = 3x² − 12x'),
+   S('בשני האיברים יש x. מוציאים אותו כגורם משותף:','0 = {x}(3x − 12)'),
+   S('מכפלה שווה 0 כשאחד הגורמים שווה 0. פותרים כל גורם בנפרד:',split('x','3x − 12',['x = 0'],['3x − 12 = 0','3x = 12','x = 4'])),
+   S('אלה שתי הנקודות החשודות. רושמים אותן בטבלה, מהקטנה לגדולה. נוצרו שלושה תחומים, ובכל אחד נבדוק את השיפוע.',derivTable(['0','4'])),
+   T('מינוס 1','15','−1','+'),
+   T('1','מינוס 9','1','−'),
+   T('5','15','5','+'),
+   S('משלימים את הטבלה. שיפוע חיובי – הפונקציה עולה. שיפוע שלילי – הפונקציה יורדת.',derivTable(['0','4'],['+','−','+'],['מקס׳','מינ׳'])),
+   S('עולה ואז יורדת – מקסימום. יורדת ואז עולה – מינימום.','מקסימום:|x = 0','מינימום:|x = 4'),
+   S('חסרים שיעורי ה-y. מציבים במחשבון בפונקציה המקורית, לא בנגזרת:','y_(0) = 0','y_(4) = −32'),
+   S('רושמים את הנקודות:','מקסימום:|(0;0)','מינימום:|(4;−32)'),
+  ],'זה היה הסעיף הארוך ביותר. מכאן משתמשים במה שכבר מצאתם.'),
+  P('אין צורך בחישוב חדש. התשובה כבר נמצאת בטבלה מסעיף ב.',[
+   S('עוברים על הטבלה משמאל לימין, חץ אחרי חץ. לכל חץ רושמים את התחום שלו.',derivTable(['0','4'],['+','−','+'],['מקס׳','מינ׳']),'עלייה ↗|x < 0','ירידה ↘|0 < x < 4','עלייה ↗|x > 4'),
+  ],'אם הטבלה נכונה, הסעיף הזה הוא רק קריאה.'),
+  P('על ציר y מציבים 0 במקום x. על ציר x מציבים 0 במקום y.',[
+   S('חיתוך עם ציר y: מציבים במחשבון 0 במקום x.','y_(0) = 0','(0;0)'),
+   S('חיתוך עם ציר x: מציבים 0 במקום y.','{0} = x³ − 6x²'),
+   S('מוציאים x בריבוע כגורם משותף:','0 = {x²}(x − 6)'),
+   S('פותרים כל גורם בנפרד:',split('x²','x − 6',['x² = 0','x = 0'],['x − 6 = 0','x = 6'])),
+   S('הנקודה (0;0) נמצאת על שני הצירים, ולכן יש בסך הכול שתי נקודות.','(0;0) ,  (6;0)'),
+  ],'יש לכם את כל הנקודות. נשאר רק לצייר.'),
+  P('מסמנים את הנקודות שמצאתם. בכל נקודת קיצון מוסיפים "כיפה" קטנה שמראה את הכיוון.',[
+   S('מסמנים את הנקודות. במקסימום מציירים כיפה, ובמינימום כיפה הפוכה.',sketch(null,-3,8,-42,14,[[0,0,'(0;0)',-36,-8,'max'],[4,-32,'(4;−32)',-20,20,'min'],[6,0,'(6;0)',8,-8]])),
+   S('מחברים לפי הטבלה: עולים עד 0, יורדים עד 4, ושוב עולים דרך הנקודה (6;0).',sketch(x=>x**3-6*x*x,-3,8,-42,14,[[0,0,'(0;0)',-36,-8],[4,-32,'(4;−32)',-20,20],[6,0,'(6;0)',8,-8]])),
+   S(GOON),
+  ],'סיימתם חקירה שלמה.'),
+ ],
+ final:[['א.','!כל x'],['ב.','מקסימום:|(0;0)'],['','מינימום:|(4;−32)'],['ג.','עלייה:|x < 0'],['','ירידה:|0 < x < 4'],['','עלייה:|x > 4'],['ד.','(0;0) ,  (6;0)'],['ה.','!הסקיצה נמצאת בפתרון המפורט']],
+ errs:[E('מחלקים ב-x ומאבדים את הפתרון 0. לא מחלקים – מוציאים גורם משותף.','0 = 3x − 12','0 = x(3x − 12)'),
+       E('את שיעור ה-y מוצאים בהצבה בפונקציה, לא בנגזרת. הצבה של נקודת קיצון בנגזרת תיתן תמיד 0.','y′_(4) = 0','y_(4) = −32'),
+       E('במחשבון מציבים מספר שלילי בתוך סוגריים. בלי סוגריים רק המספר עולה בחזקה, והמינוס נשאר בחוץ.','','(−1)² = 1'),
+       E('מבלבלים בין שתי המשוואות: כשמציבים 0 במקום הנגזרת מקבלים נקודות קיצון, וכשמציבים 0 במקום y מקבלים חיתוך עם ציר x.')]},
+
+// ================================================== 9
+{n:9, img:'q9', title:'חקירת פונקציה עם שבר', text:ASK+'y = −x³/3 + 3x² − 8x.',
+ calm:'השבר נראה מאיים, אבל הוא נעלם כבר בגזירה. הסעיפים והסדר זהים לגמרי לתרגיל 5.',
+ parts:[
+  P('יש כאן שבר. בדקו: האם יש x במכנה, או רק מספר?',[
+   S('במכנה יש רק המספר 3, והוא אף פעם לא שווה 0. לכן אפשר להציב כל מספר.','!תחום ההגדרה: כל x'),
+  ],'שבר לא תמיד מגביל את התחום. רק x במכנה מגביל.'),
+  P('גוזרים, ומציבים 0 במקום הנגזרת. בגזירה של האיבר הראשון ה-3 מצטמצם.',[
+   S('מתחילים מהאיבר עם השבר. החזקה 3 יורדת למונה ומצטמצמת עם ה-3 שבמכנה:','−[3x²/3] = −x²'),
+   S('גוזרים גם את שאר האיברים:','y = −[x³/3] + 3x² − 8x','y′ = −x² + 6x − 8'),
+   S('בנקודת קיצון השיפוע הוא 0, לכן מציבים 0 במקום הנגזרת:','{0} = −x² + 6x − 8'),
+   S('זו משוואה ריבועית. רושמים את a, b, c, וכל מספר לוקחים עם הסימן שלפניו:','a = −1 ,  b = 6 ,  c = −8'),
+   S('מקלידים אותם במחשבון, ב-MODE 5 3, ומקבלים שני פתרונות:','x₁ = 2 ,  x₂ = 4'),
+   S('רושמים את שתי הנקודות החשודות בטבלה, מהקטנה לגדולה. בכל תחום נבדוק את השיפוע.',derivTable(['2','4'])),
+   T('0','מינוס 8','0','−'),
+   T('3','1','3','+'),
+   T('5','מינוס 3','5','−'),
+   S('משלימים את הטבלה. שיפוע חיובי – הפונקציה עולה. שיפוע שלילי – הפונקציה יורדת.',derivTable(['2','4'],['−','+','−'],['מינ׳','מקס׳'])),
+   S('הפעם המינימום בא קודם:','מינימום:|x = 2','מקסימום:|x = 4'),
+   S('חסרים שיעורי ה-y. מציבים במחשבון בפונקציה המקורית. יוצאים שברים, וזה בסדר גמור.','y_(2) = −[20/3] ≈ −6.67','y_(4) = −[16/3] ≈ −5.33'),
+   S('רושמים את הנקודות:','מינימום:|(2;−6.67)','מקסימום:|(4;−5.33)'),
+  ],'החלק הקשה מאחוריכם.'),
+  P('התשובה כבר נמצאת בטבלה מסעיף ב.',[
+   S('עוברים על הטבלה משמאל לימין, חץ אחרי חץ. לכל חץ רושמים את התחום שלו.',derivTable(['2','4'],['−','+','−'],['מינ׳','מקס׳']),'ירידה ↘|x < 2','עלייה ↗|2 < x < 4','ירידה ↘|x > 4'),
+  ],'עוד סעיף שהוא רק קריאה מהטבלה.'),
+  P('על ציר y מציבים 0 במקום x. על ציר x מציבים 0 במקום y, ומוציאים x כגורם משותף.',[
+   S('חיתוך עם ציר y: מציבים במחשבון 0 במקום x.','y_(0) = 0','(0;0)'),
+   S('חיתוך עם ציר x: מציבים 0 במקום y.','{0} = −[x³/3] + 3x² − 8x'),
+   S('מוציאים x כגורם משותף. בכל איבר החזקה קטנה ב-1, גם בשבר:','0 = {x}(−[x²/3] + 3x − 8)'),
+   S('פותרים כל גורם בנפרד. את הגורם השני פותרים במחשבון, ב-MODE 5 3:',split('x','−[x²/3] + 3x − 8',['x = 0'],['−[x²/3] + 3x − 8 = 0','a = −[1/3]','b = 3','c = −8','!אין פתרון'])),
+   S('אם המחשבון מציג תשובה עם האות i, או הודעה שאין פתרון, הכוונה היא שאין פתרון. זו לא טעות: הגרף פשוט חותך את ציר x רק פעם אחת.','(0;0)'),
+  ],'"אין פתרון" הוא תשובה לכל דבר.'),
+  P('מסמנים את שלוש הנקודות, ומוסיפים "כיפה" בכל נקודת קיצון. שימו לב: שתי נקודות הקיצון נמצאות מתחת לציר x.',[
+   S('מסמנים את הנקודות. במקסימום מציירים כיפה, ובמינימום כיפה הפוכה.',sketch(null,-1.5,7,-13,4,[[0,0,'(0;0)',8,-8],[2,-20/3,'(2;−6.67)',-34,20,'min'],[4,-16/3,'(4;−5.33)',-10,-12,'max']])),
+   S('מחברים לפי הטבלה: יורדים דרך (0;0) עד 2, עולים מעט עד 4, ושוב יורדים.',sketch(x=>-(x**3)/3+3*x*x-8*x,-1.5,7,-13,4,[[0,0,'(0;0)',8,-8],[2,-20/3,'(2;−6.67)',-34,20],[4,-16/3,'(4;−5.33)',-10,-12]])),
+   S(GOON),
+  ],'סיימתם. זה היה תרגיל עם שברים, ועברתם אותו.'),
+ ],
+ final:[['א.','!כל x'],['ב.','מינימום:|(2;−6.67)'],['','מקסימום:|(4;−5.33)'],['ג.','ירידה:|x < 2'],['','עלייה:|2 < x < 4'],['','ירידה:|x > 4'],['ד.','(0;0)'],['ה.','!הסקיצה נמצאת בפתרון המפורט']],
+ errs:[E('בגזירת השבר שוכחים שה-3 מצטמצם. הנגזרת של האיבר הראשון:','−[x²/3]','−[3x²/3] = −x²'),
+       E('כשרושמים את a, b, c לוקחים כל מספר עם הסימן שלפניו. לפני x בריבוע יש מינוס, ולכן:','a = 1','a = −1'),
+       E('חושבים שהמקסימום חייב להיות משמאל, או מעל ציר x. הסדר נקבע רק לפי הטבלה.'),
+       E('כשמוציאים x כגורם משותף, החזקה קטנה ב-1 בכל איבר, גם בשבר.','0 = x(−[x³/3] + 3x − 8)','0 = x(−[x²/3] + 3x − 8)')]},
+
+// ================================================== 13
+{n:13, img:'q13', title:'חקירת פונקציה ממעלה רביעית', text:ASK+'y = x⁴ − 8x².',
+ calm:'חזקה 4 לא משנה את השיטה. יהיו שלוש נקודות קיצון במקום שתיים, והטבלה תהיה קצת יותר רחבה.',
+ parts:[
+  P('האם יש x במכנה? האם יש שורש?',[
+   S('אין x במכנה ואין שורש, ולכן אפשר להציב כל מספר.','!תחום ההגדרה: כל x'),
+  ],'סעיף אחד כבר מאחוריכם.'),
+  P('גוזרים, מציבים 0 במקום הנגזרת ומוציאים x כגורם משותף. צפויים שלושה פתרונות.',[
+   S('גוזרים כל איבר בנפרד: החזקה יורדת לפני ה-x, והחזקה החדשה קטנה ב-1.','y = x⁴ − 8x²','y′ = 4x³ − 16x'),
+   S('בנקודת קיצון השיפוע הוא 0, לכן מציבים 0 במקום הנגזרת:','{0} = 4x³ − 16x'),
+   S('בשני האיברים יש x. מוציאים אותו כגורם משותף:','0 = {x}(4x² − 16)'),
+   S('פותרים כל גורם בנפרד. לריבוע יש שני פתרונות, חיובי ושלילי.',split('x','4x² − 16',['x = 0'],['4x² − 16 = 0','4x² = 16','x² = 4','x = 2 ,  x = −2'])),
+   S('רושמים את שלוש הנקודות החשודות בטבלה, מהקטנה לגדולה. נוצרו ארבעה תחומים.',derivTable(['−2','0','2'])),
+   T('מינוס 3','מינוס 60','−3','−'),
+   T('מינוס 1','12','−1','+'),
+   T('1','מינוס 12','1','−'),
+   T('3','60','3','+'),
+   S('משלימים את הטבלה. שיפוע חיובי – הפונקציה עולה. שיפוע שלילי – הפונקציה יורדת.',derivTable(['−2','0','2'],['−','+','−','+'],['מינ׳','מקס׳','מינ׳'])),
+   S('לפי החצים:','מינימום:|x = −2','מקסימום:|x = 0','מינימום:|x = 2'),
+   S('חסרים שיעורי ה-y. מציבים במחשבון בפונקציה המקורית. את מינוס 2 מציבים בתוך סוגריים.','y_(−2) = −16','y_(0) = 0','y_(2) = −16'),
+   S('רושמים את הנקודות:','מינימום:|(−2;−16)','מקסימום:|(0;0)','מינימום:|(2;−16)'),
+  ],'שלוש נקודות קיצון, באותה שיטה בדיוק.'),
+  P('התשובה כבר נמצאת בטבלה מסעיף ב.',[
+   S('עוברים על הטבלה משמאל לימין, חץ אחרי חץ. לכל חץ רושמים את התחום שלו.',derivTable(['−2','0','2'],['−','+','−','+'],['מינ׳','מקס׳','מינ׳']),'ירידה ↘|x < −2','עלייה ↗|−2 < x < 0','ירידה ↘|0 < x < 2','עלייה ↗|x > 2'),
+  ],'ארבעה חצים, ארבעה תחומים. הכול כבר היה בטבלה.'),
+  P('על ציר x מציבים 0 במקום y, ומוציאים x בריבוע כגורם משותף.',[
+   S('חיתוך עם ציר y: מציבים במחשבון 0 במקום x.','y_(0) = 0','(0;0)'),
+   S('חיתוך עם ציר x: מציבים 0 במקום y.','{0} = x⁴ − 8x²'),
+   S('מוציאים x בריבוע כגורם משותף:','0 = {x²}(x² − 8)'),
+   S('פותרים כל גורם בנפרד. השורש של 8 לא יוצא שלם, וזה בסדר. משתמשים במחשבון.',split('x²','x² − 8',['x² = 0','x = 0'],['x² − 8 = 0','x² = 8','x = √8 ≈ 2.83','x = −√8 ≈ −2.83'])),
+   S('בסך הכול שלוש נקודות:','(0;0)','(2.83;0) ,  (−2.83;0)'),
+  ],'מספר לא שלם הוא לא סימן לטעות.'),
+  P('מסמנים את חמש הנקודות, ומוסיפים "כיפה" בכל נקודת קיצון. שני הצדדים של ציר y ייראו אותו דבר.',[
+   S('מסמנים את הנקודות. במקסימום מציירים כיפה, ובכל מינימום כיפה הפוכה.',sketch(null,-5,5,-22,14,[[0,0,'(0;0)',8,-8,'max'],[-2,-16,'(−2;−16)',-28,20,'min'],[2,-16,'(2;−16)',-20,20,'min'],[-2.8284,0,'(−2.83;0)',-52,17],[2.8284,0,'(2.83;0)',8,17]])),
+   S('מחברים לפי הטבלה: יורדים עד מינוס 2, עולים עד 0, יורדים עד 2, ושוב עולים.',sketch(x=>x**4-8*x*x,-5,5,-22,14,[[0,0,'(0;0)',8,-8],[-2,-16,'(−2;−16)',-28,20],[2,-16,'(2;−16)',-20,20],[-2.8284,0,'(−2.83;0)',-52,17],[2.8284,0,'(2.83;0)',8,17]])),
+   S(GOON),
+  ],'סיימתם חקירה של פונקציה ממעלה רביעית.'),
+ ],
+ final:[['א.','!כל x'],['ב.','מינימום:|(−2;−16) ,  (2;−16)'],['','מקסימום:|(0;0)'],['ג.','ירידה:|x < −2'],['','עלייה:|−2 < x < 0'],['','ירידה:|0 < x < 2'],['','עלייה:|x > 2'],['ד.','(0;0) ,  (2.83;0) ,  (−2.83;0)'],['ה.','!הסקיצה נמצאת בפתרון המפורט']],
+ errs:[E('כשיש x בריבוע שווה 4, יש שני פתרונות ולא אחד.','x = 2','x = 2 ,  x = −2'),
+       E('מחלקים ב-x ומאבדים את הפתרון 0, ואיתו את נקודת המקסימום.','0 = 4x² − 16','0 = x(4x² − 16)'),
+       E('במחשבון מציבים מספר שלילי בתוך סוגריים. בלי סוגריים רק המספר עולה בחזקה, והמינוס נשאר בחוץ.','','(−2)⁴ = 16'),
+       E('בטבלה חסר תחום. שלוש נקודות מחלקות את הציר לארבעה תחומים, וצריך להציב מספר בכל אחד מהם.')]},
+
+// ================================================== 15
+{n:15, img:'q15', title:'חקירת פונקציה עם שלושה איברים', text:ASK+'y = x⁴ − 4x³ + 4x².',
+ calm:'שלושה איברים במקום שניים, ולכן יש גם משוואה ריבועית. אותה פותרים במחשבון. כל השאר כבר מוכר לכם.',
+ parts:[
+  P('האם יש x במכנה? האם יש שורש?',[
+   S('אין x במכנה ואין שורש, ולכן אפשר להציב כל מספר.','!תחום ההגדרה: כל x'),
+  ],'סעיף אחד כבר מאחוריכם.'),
+  P('גוזרים, מציבים 0 במקום הנגזרת ומוציאים x כגורם משותף. מה שנשאר בסוגריים פותרים במחשבון.',[
+   S('גוזרים כל איבר בנפרד:','y = x⁴ − 4x³ + 4x²','y′ = 4x³ − 12x² + 8x'),
+   S('בנקודת קיצון השיפוע הוא 0, לכן מציבים 0 במקום הנגזרת:','{0} = 4x³ − 12x² + 8x'),
+   S('בכל שלושת האיברים יש x. מוציאים אותו כגורם משותף:','0 = {x}(4x² − 12x + 8)'),
+   S('פותרים כל גורם בנפרד. בגורם השני רושמים את a, b, c ופותרים במחשבון, ב-MODE 5 3:',split('x','4x² − 12x + 8',['x = 0'],['4x² − 12x + 8 = 0','a = 4','b = −12','c = 8','x₁ = 2 ,  x₂ = 1'])),
+   S('רושמים את שלוש הנקודות החשודות בטבלה, מהקטנה לגדולה. נוצרו ארבעה תחומים.',derivTable(['0','1','2'])),
+   S('בין 0 ל-1 אין מספר שלם, אז נציב שם 0.5. בין 1 ל-2 נציב 1.5.'),
+   T('מינוס 1','מינוס 24','−1','−'),
+   T('0.5','1.5','0.5','+'),
+   T('1.5','מינוס 1.5','1.5','−'),
+   T('3','24','3','+'),
+   S('משלימים את הטבלה. שיפוע חיובי – הפונקציה עולה. שיפוע שלילי – הפונקציה יורדת.',derivTable(['0','1','2'],['−','+','−','+'],['מינ׳','מקס׳','מינ׳'])),
+   S('לפי החצים:','מינימום:|x = 0','מקסימום:|x = 1','מינימום:|x = 2'),
+   S('חסרים שיעורי ה-y. מציבים במחשבון בפונקציה המקורית:','y_(0) = 0','y_(1) = 1','y_(2) = 0'),
+   S('רושמים את הנקודות:','מינימום:|(0;0)','מקסימום:|(1;1)','מינימום:|(2;0)'),
+  ],'זה היה הסעיף הארוך ביותר בכל הדף.'),
+  P('התשובה כבר נמצאת בטבלה מסעיף ב.',[
+   S('עוברים על הטבלה משמאל לימין, חץ אחרי חץ. לכל חץ רושמים את התחום שלו.',derivTable(['0','1','2'],['−','+','−','+'],['מינ׳','מקס׳','מינ׳']),'ירידה ↘|x < 0','עלייה ↗|0 < x < 1','ירידה ↘|1 < x < 2','עלייה ↗|x > 2'),
+  ],'עוד סעיף שהוא רק קריאה מהטבלה.'),
+  P('על ציר x מציבים 0 במקום y, ומוציאים x בריבוע כגורם משותף.',[
+   S('חיתוך עם ציר y: מציבים במחשבון 0 במקום x.','y_(0) = 0','(0;0)'),
+   S('חיתוך עם ציר x: מציבים 0 במקום y.','{0} = x⁴ − 4x³ + 4x²'),
+   S('מוציאים x בריבוע כגורם משותף:','0 = {x²}(x² − 4x + 4)'),
+   S('פותרים כל גורם בנפרד. את הגורם השני פותרים במחשבון, ב-MODE 5 3. הפעם יוצא רק פתרון אחד.',split('x²','x² − 4x + 4',['x² = 0','x = 0'],['x² − 4x + 4 = 0','a = 1','b = −4','c = 4','x = 2'])),
+   S('שתי נקודות חיתוך. אלה בדיוק שתי נקודות המינימום מסעיף ב.','(0;0) ,  (2;0)'),
+  ],'כשאותה נקודה חוזרת בשני סעיפים, זה סימן טוב.'),
+  P('יש רק שלוש נקודות, וכולן נקודות קיצון. מוסיפים "כיפה" לכל אחת.',[
+   S('מסמנים את הנקודות. במקסימום מציירים כיפה, ובכל מינימום כיפה הפוכה.',sketch(null,-1.2,3.2,-0.8,3.4,[[0,0,'(0;0)',-38,18,'min'],[1,1,'(1;1)',-14,-12,'max'],[2,0,'(2;0)',-14,20,'min']])),
+   S('מחברים לפי הטבלה: יורדים עד 0, עולים עד 1, יורדים עד 2, ושוב עולים. הגרף נוגע בציר x ולא יורד מתחתיו.',sketch(x=>x**4-4*x**3+4*x*x,-1.2,3.2,-0.8,3.4,[[0,0,'(0;0)',-38,18],[1,1,'(1;1)',-14,-12],[2,0,'(2;0)',-14,20]])),
+   S(GOON),
+  ],'סיימתם את כל שיעורי הבית.'),
+ ],
+ final:[['א.','!כל x'],['ב.','מינימום:|(0;0) ,  (2;0)'],['','מקסימום:|(1;1)'],['ג.','ירידה:|x < 0'],['','עלייה:|0 < x < 1'],['','ירידה:|1 < x < 2'],['','עלייה:|x > 2'],['ד.','(0;0) ,  (2;0)'],['ה.','!הסקיצה נמצאת בפתרון המפורט']],
+ errs:[E('כשמוציאים x כגורם משותף, האיבר האחרון לא נעלם. נשאר ממנו המספר 8.','0 = x(4x² − 12x)','0 = x(4x² − 12x + 8)'),
+       E('שוכחים את הפתרון 0 שמגיע מהגורם המשותף, ונשארים רק עם 1 ו-2.','x = 1 ,  x = 2','x = 0 ,  x = 1 ,  x = 2'),
+       E('מדלגים על התחום שבין 0 ל-1 כי אין בו מספר שלם. מציבים 0.5.'),
+       E('בסקיצה חוצים את ציר x בנקודות (0;0) ו-(2;0). אלה נקודות מינימום, ולכן הגרף נוגע בציר ועולה בחזרה.')]},
+];
+
+// ================================================== AI prompt
+function aiPrompt(q){
+  return `אתה מורה פרטי סבלני למתמטיקה. אני תלמיד/ה ב${CONFIG.level}, ואני רוצה ללמוד לפתור את השאלה הזאת לבד.
+
+הכללים:
+1. אל תכתוב לי את הפתרון ואל תגלה את התשובה הסופית, גם אם אבקש.
+2. עבוד איתי צעד אחד בכל פעם: שאל אותי שאלה מנחה אחת, וחכה לתשובה שלי לפני שממשיכים.
+3. אם טעיתי, אל תתקן במקומי. תגיד לי באיזו שורה לבדוק (למשל סימן מינוס, פתיחת סוגריים, העברת אגף), ותן לי לנסות שוב.
+4. אם אני תקוע/ה פעמיים באותו מקום, תן רמז קטן או דוגמה דומה עם מספרים אחרים.
+5. השתמש רק בשיטות שלומדים ברמה הזאת: ${CONFIG.methods}.
+6. כתוב בעברית פשוטה, במשפטים קצרים.
+7. כשאגיע לתשובה, בקש ממני לבדוק אותה בעצמי (למשל בהצבה), ולהסביר במילים שלי מה עשיתי.
+
+השאלה (שאלה ${q.n} ${CONFIG.source}):
+${q.text}
+
+נתחיל: שאל אותי באיזה סעיף אני צריך/ה עזרה, ומה הצעד הראשון שאני חושב/ת לעשות בו.`;
+}
+
+// ================================================== render helpers
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+// Hebrew sentence: isolate points like (6;0) so RTL does not flip them
+const heb = s => esc(s).replace(/\([^()]*;[^()]*\)/g, '<span class="m">$&</span>')
+  .replace(/MODE 5 3|a, b, c/g, '<span dir="ltr" style="white-space:nowrap; unicode-bidi:isolate">$&</span>');
+function math(s){
+  let h = esc(s);
+  h = h.replace(/\[([^\[\]\/]+)\/([^\[\]]+)\]/g, '<span class="fr"><span>$1</span><span>$2</span></span>');
+  h = h.replace(/\{([^{}]+)\}/g, '<span class="hl">$1</span>');
+  h = h.replace(/_\(([^()]*)\)/g, '<sub>($1)</sub>');
+  h = h.replace(/_([A-Z]{1,2})/g, '<sub>$1</sub>');
+  h = h.replace(/ או /g, ' <span class="or">או</span> ');
+  h = h.replace(/✓/g, '<span class="ok">✓</span>');
+  return h;
+}
+function eqLine(e){
+  if (typeof e === 'object') return e.html;
+  if (e.startsWith('!')) return `<div class="eq heb">${esc(e.slice(1))}</div>`;
+  if (e.includes('|')){ const [l,m]=e.split('|'); return `<div class="eq lab">${l?`<b>${esc(l)}</b>`:''}<span class="m">${math(m)}</span></div>`; }
+  return `<div class="eq"><span class="m">${math(e)}</span></div>`;
+}
+function finLine([l,e]){
+  let body;
+  if (e.startsWith('!')) body = `<div class="eq heb" style="text-align:right">${esc(e.slice(1))}</div>`;
+  else if (e.includes('|')){ const [a,b]=e.split('|'); body = `<div class="eq lab" style="justify-content:flex-start"><b>${esc(a)}</b><span class="m">${math(b)}</span></div>`; }
+  else body = `<div class="eq" style="text-align:right"><span class="m">${math(e)}</span></div>`;
+  return `<div class="fl">${esc(l)}</div>${body}`;
+}
+
+// ================================================== build
+const stage = document.getElementById('stage'), jump = document.getElementById('jump');
+const cards = [], chips = [];
+SECTIONS.forEach((sec, si) => {
+  if (si) { const s=document.createElement('span'); s.className='sep'; jump.appendChild(s); }
+  Q.filter(q => q.n >= sec.from && q.n <= sec.to).forEach(q => {
+    q.sec = sec;
+    const chip = document.createElement('button'); chip.textContent = q.n; chip.setAttribute('aria-label','שאלה '+q.n);
+    const idx = chips.length; chip.onclick = () => go(idx); jump.appendChild(chip); chips.push(chip);
+
+    const c = document.createElement('article'); c.className = 'card'; c.id = 'q'+q.n;
+    const tabs = PARTS.map(([l,nm],i) => `<button data-i="${i}" aria-pressed="false" aria-label="סעיף ${l}: ${nm}"><b>${l}</b><span>${nm}</span></button>`).join('');
+    const parts = q.parts.map((p,i) => `<section class="pt"><h4>סעיף ${PARTS[i][0]}: ${PARTS[i][1]}</h4>
+        <div class="step hint-step"><div class="say"><span class="sn">רמז:</span>${heb(p.hint[0])}</div>${p.hint.slice(1).map(eqLine).join('')}<div class="small-note">נסו להמשיך לבד. לא מצליחים? פותחים את השלב הראשון.</div></div>
+        ${p.steps.map((st,k) => `<div class="step"><div class="say"><span class="sn">${k+1}.</span>${heb(st.say)}</div>${st.eq.map(eqLine).join('')}</div>`).join('')}
+        <div class="step-ctl"><button class="b-next">לשלב הראשון</button><button class="b-all">כל הסעיף</button></div>
+        <div class="done-msg">${heb(p.calm)}${i<q.parts.length-1?`<button class="b-next b-part">לסעיף ${PARTS[i+1][0]}: ${PARTS[i+1][1]}</button>`:'<div class="small-note">כדאי לנסות עכשיו שוב לבד במחברת, בלי להסתכל.</div>'}</div></section>`).join('');
+    const pr = aiPrompt(q);
+    const errs = q.errs.map(e => `<div class="err-item"><div>${heb(e.t)}</div>`+
+        (e.w?`<div class="eq w"><span class="mk">לא נכון:</span><span class="m">${math(e.w)}</span></div>`:'')+
+        (e.r?`<div class="eq r"><span class="mk">נכון:</span><span class="m">${math(e.r)}</span></div>`:'')+`</div>`).join('');
+    c.innerHTML = `
+      <div class="head"><div class="num">${q.n}</div><div class="ttl">${q.title}</div></div>
+      <div class="imgbox${q.small?' small':''}" role="button" aria-label="הגדלת השאלה">
+        <img class="qimg" src="img/${q.img}.png" alt="שאלה ${q.n}: ${esc(q.text).replace(/"/g,'&quot;')}">
+        <span class="zoom-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg></span>
+      </div>
+      ${q.instr?`<div class="instr">${q.instr}</div>`:''}
+      <div class="calm">${esc(q.calm)}</div>
+      <div class="final-box"><h4>תשובה סופית:</h4><div class="fin">${q.final.map(finLine).join('')}</div></div>
+      <div class="btns">
+        <button class="tg t-steps" data-p="steps" aria-pressed="false">פתרון מפורט</button>
+        <button class="tg t-err" data-p="err" aria-pressed="false">טעויות נפוצות</button>
+        <button class="tg t-ai" data-p="ai" aria-pressed="false">עזרה מ-AI</button>
+      </div>
+      <div class="panel p-steps" data-panel="steps">
+        <div class="pt-tabs">${tabs}</div>
+        ${parts}
+      </div>
+      <div class="panel p-err" data-panel="err"><h4>טעויות נפוצות – אולי אחת מהן אצלכם?</h4>${errs}</div>
+      <div class="panel p-ai" data-panel="ai"><p class="ai-note">הכפתורים שולחים לצ'אט את השאלה עם הוראה <b>להנחות אתכם בשאלות, בלי לפתור במקומכם</b>. ב-Gemini מדביקים (ההוראה מועתקת אוטומטית).</p>
+        <div class="ai-btns">
+          <button class="b-copy">העתקה בלבד</button>
+          <a href="https://chatgpt.com/?q=${encodeURIComponent(pr)}" target="_blank" rel="noopener">ChatGPT</a>
+          <a href="https://claude.ai/new?q=${encodeURIComponent(pr)}" target="_blank" rel="noopener">Claude</a>
+          <a class="b-gem" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a>
+        </div>
+      </div>`;
+    stage.appendChild(c); cards.push(c);
+
+    const tabEls = [...c.querySelectorAll('.pt-tabs button')], ptEls = [...c.querySelectorAll('.pt')];
+    const openPart = i => { tabEls.forEach((t,k) => t.setAttribute('aria-pressed', k===i)); ptEls.forEach((p,k) => p.classList.toggle('on', k===i)); };
+    tabEls.forEach((t,i) => t.onclick = () => openPart(i));
+    ptEls.forEach((pt,i) => {
+      const els = [...pt.querySelectorAll('.step')], ctl = pt.querySelector('.step-ctl'), done = pt.querySelector('.done-msg');
+      let shown = 1;
+      const show = n => {
+        shown = Math.min(n, els.length);
+        els.forEach((s,k) => s.classList.toggle('show', k < shown));
+        const fin = shown >= els.length;
+        ctl.style.display = fin ? 'none' : ''; done.style.display = fin ? 'block' : 'none';
+        if (fin) tabEls[i].classList.add('done');
+        ctl.querySelector('.b-next').textContent = shown <= 1 ? 'לשלב הראשון' : 'השלב הבא';
+      };
+      show(1);
+      ctl.querySelector('.b-next').onclick = () => { show(shown + 1); els[shown-1].scrollIntoView({block:'nearest', behavior:'smooth'}); };
+      ctl.querySelector('.b-all').onclick = () => show(els.length);
+      const nx = pt.querySelector('.b-part');
+      if (nx) nx.onclick = () => { openPart(i+1); c.querySelector('.pt-tabs').scrollIntoView({block:'center', behavior:'smooth'}); };
+    });
+    openPart(0);
+    c.querySelectorAll('.tg').forEach(b => b.onclick = () => {
+      const p = c.querySelector(`[data-panel="${b.dataset.p}"]`);
+      const on = !p.classList.contains('open');
+      p.classList.toggle('open', on); b.setAttribute('aria-pressed', on);
+      if (on) p.scrollIntoView({block:'nearest', behavior:'smooth'});
+    });
+    c.querySelector('.b-copy').onclick = () => copy(pr);
+    c.querySelector('.b-gem').addEventListener('click', () => copy(pr, 'ההוראה הועתקה – מדביקים ב-Gemini'));
+    c.querySelector('.imgbox').onclick = () => openLb(`img/${q.img}.png`);
+  });
+});
+
+// shrink long equation lines so they fit on one line
+function fit(root){
+  root.querySelectorAll('.eq').forEach(e => {
+    if (!e.offsetParent) return;
+    e.style.fontSize = '';
+    let fs = parseFloat(getComputedStyle(e).fontSize), min = fs * 0.62;
+    while (e.scrollWidth > e.clientWidth + 1 && fs > min){ fs -= 1; e.style.fontSize = fs + 'px'; }
+  });
+  root.querySelectorAll('.split').forEach(drawArrows);
+}
+new MutationObserver(ms => ms.forEach(m => m.target.closest && m.target.closest('.card') && fit(m.target)))
+  .observe(stage, {attributes:true, subtree:true, attributeFilter:['class']});
+addEventListener('resize', () => cards[cur] && fit(cards[cur]));
+
+// ================================================== carousel
+let cur = -1;
+function go(i, dir){
+  i = Math.max(0, Math.min(Q.length - 1, i));
+  if (i === cur) return;
+  if (dir === undefined) dir = i > cur ? 1 : -1;
+  if (cur >= 0) cards[cur].classList.remove('on','in-next','in-prev');
+  const c = cards[i]; c.classList.remove('in-next','in-prev'); void c.offsetWidth;
+  c.classList.add('on', cur < 0 ? 'x' : (dir > 0 ? 'in-next' : 'in-prev'));
+  chips.forEach((ch,k) => ch.classList.toggle('cur', k === i));
+  chips[i].scrollIntoView({inline:'center', block:'nearest', behavior: cur<0?'auto':'smooth'});
+  cur = i;
+  const q = Q[i];
+  document.getElementById('secName').textContent = q.sec.name;
+  document.getElementById('secCount').textContent = '';
+  document.getElementById('cnt').textContent = `${i+1} / ${Q.length}`;
+  document.getElementById('prev').disabled = i === 0;
+  document.getElementById('next').disabled = i === Q.length - 1;
+  history.replaceState(null, '', '#q' + q.n);
+  const top = document.querySelector('.where').getBoundingClientRect().top + scrollY - 60;
+  if (scrollY > top) scrollTo({top, behavior:'auto'});
+}
+document.getElementById('prev').onclick = () => go(cur - 1, -1);
+document.getElementById('next').onclick = () => go(cur + 1, 1);
+const m0 = location.hash.match(/^#q(\d+)$/);
+go(m0 ? Math.max(0, Q.findIndex(q => q.n === +m0[1])) : 0);
+
+// swipe (RTL: finger to the right = next)
+let sx = null, sy = null;
+stage.addEventListener('touchstart', e => {
+  if (e.touches.length !== 1 || e.target.closest('.tbl-wrap')) { sx = null; return; }
+  sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+}, {passive:true});
+stage.addEventListener('touchend', e => {
+  if (sx === null) return;
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  sx = null;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(dy)) go(cur + (dx > 0 ? 1 : -1), dx > 0 ? 1 : -1);
+}, {passive:true});
+document.addEventListener('keydown', e => {
+  if (lb.classList.contains('on')) { if (e.key === 'Escape') closeLb(); return; }
+  if (e.key === 'ArrowLeft') go(cur + 1, 1);
+  if (e.key === 'ArrowRight') go(cur - 1, -1);
+});
+
+// ================================================== lightbox
+const lb = document.getElementById('lb'), lbimg = document.getElementById('lbimg');
+function openLb(src){ lbimg.src = src; lb.classList.remove('big'); lb.classList.add('on'); document.body.style.overflow='hidden'; lb.scrollTo(0,0); }
+function closeLb(){ lb.classList.remove('on'); document.body.style.overflow=''; }
+document.getElementById('lbx').onclick = closeLb;
+lb.addEventListener('click', e => { if (e.target === lb || e.target.classList.contains('inner')) closeLb(); });
+lbimg.onclick = () => lb.classList.toggle('big');
+
+// ================================================== copy
+function copy(t, msg){
+  const ok = () => { const el = document.getElementById('toast'); el.textContent = msg || "הועתק! עכשיו מדביקים בצ'אט"; el.classList.add('on'); setTimeout(()=>el.classList.remove('on'), 1800); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok, () => fallback(t, ok));
+  else fallback(t, ok);
+}
+function fallback(t, ok){
+  const ta = document.createElement('textarea'); ta.value = t; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); ok(); }catch(e){} ta.remove();
+}
+</script>
+</body>
+</html>
