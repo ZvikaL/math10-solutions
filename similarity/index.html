@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>כמה גבוה הסל?</title>
+<meta name="claude:search" content="מצגת הקרנה אינטראקטיבית לפתיחת נושא דמיון משולשים. מתחילים מתמונה של שחקן כדורסל, מחשבים ממנה את גובה הסל, מגדילים ומותחים את התמונה, ומגיעים למשולשים דומים ולשלושת היחסים השווים.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="דמיון משולשים: מתמונה של שחקן כדורסל ועד שלושת היחסים">
+<meta property="og:title" content="כמה גבוה הסל?"><meta property="og:description" content="דמיון משולשים: מתמונה של שחקן כדורסל ועד שלושת היחסים">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Rubik:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  /* A fixed 1280×720 stage scaled to the window, so it looks the same on every projector.
+     Matching sides keep one colour throughout: AB/DE orange, BC/EF blue, AC/DF green. */
+  :root {
+    --ink: #1b2538; --muted: #5a6477; --line: #d5dae3; --wall: #24406b; --floor: #dd9550; --ball: #ee6a10;
+    --s1: #d9480f; --s2: #1c6fd1; --s3: #2b8a3e; --bad: #c92a2a; --badbg: #fdeaea; --soft: #f3f5f9;
+    --display: 'Rubik', 'Assistant', Arial, sans-serif; --body: 'Assistant', Arial, sans-serif;
+    --math: 'Cambria Math', 'Times New Roman', serif; color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: #fff; color: var(--ink); font-family: var(--body); overflow: hidden; }
+  #deck { position: absolute; top: 0; left: 0; width: 1280px; height: 720px; transform-origin: 0 0; direction: rtl; }
+  h1 { position: absolute; top: 22px; right: 48px; left: 48px; margin: 0; font: 800 44px/1.1 var(--display); }
+  #art { position: absolute; direction: ltr; user-select: none; -webkit-user-select: none; }
+  #txt { position: absolute; font-size: 27px; line-height: 1.4; }
+  #txt p { margin: 0 0 12px; }
+  .big { font: 800 34px/1.25 var(--display); }
+  .m { font-family: var(--math); direction: ltr; unicode-bidi: isolate; white-space: nowrap; display: inline-block; }
+  .eq { display: block; font-family: var(--math); direction: ltr; text-align: center; white-space: nowrap; font-size: 36px; margin: 8px 0; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.15; margin: 0 .12em; }
+  .fr > span:first-child { border-bottom: .065em solid currentColor; padding: 0 .2em .04em; }
+  .fr > span:last-child { padding: .04em .2em 0; }
+  .a { color: var(--s1); } .b { color: var(--s2); } .c { color: var(--s3); } .q { color: var(--bad); font-weight: 700; }
+  .box { background: var(--soft); border-radius: 14px; padding: 14px 22px; }
+  .wrong { background: var(--badbg); color: var(--bad); border-radius: 14px; padding: 12px 22px; }
+  table { border-collapse: collapse; width: 100%; font-size: 27px; }
+  th, td { border-bottom: 2px solid var(--line); padding: 9px 8px; text-align: center; }
+  th { font-weight: 700; } td.n { font-weight: 800; font-size: 31px; }
+  label.sl { display: flex; align-items: center; gap: 16px; font-weight: 700; margin: 6px 0 14px; }
+  input[type=range] { flex: 1; height: 44px; accent-color: var(--ball); direction: ltr; cursor: pointer; }
+  .hide { visibility: hidden; }
+  nav { position: absolute; bottom: 18px; right: 48px; left: 48px; display: flex; align-items: center; justify-content: space-between; }
+  nav button { font: 700 22px var(--display); min-width: 130px; height: 50px; border-radius: 12px; border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
+  nav #next { background: var(--ink); color: #fff; }
+  nav button:disabled { opacity: .3; cursor: default; }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--ball); outline-offset: 3px; }
+  #count { color: var(--muted); font-size: 19px; }
+  svg text { font-family: var(--math); }
+  svg .he { font-family: var(--body); direction: rtl; font-weight: 700; }
+  .mv { transition: transform .9s ease, opacity .9s ease; }
+  /* phone held upright: a 640-wide column (picture, then text), scrolls only if the screen is short */
+  .narrow #deck { width: 640px; display: flex; flex-direction: column; padding: 0 24px; overflow: hidden auto; }
+  .narrow h1 { position: static; margin: 22px 0 16px; font-size: 40px; }
+  .narrow #art { position: static; flex: none; width: 592px; }
+  .narrow #txt { position: static; flex: none; margin-top: 12px; }
+  .narrow input[type=range] { height: 60px; }
+  .narrow label.sl { margin: 0 0 4px; }
+  .narrow nav { position: sticky; bottom: 0; flex: none; margin: auto -24px 0; padding: 14px 24px 18px; background: #fff; }
+  .narrow nav button { min-width: 190px; height: 76px; font-size: 30px; }
+  .narrow #count { font-size: 26px; }
+  @media (prefers-reduced-motion: reduce) { .mv { transition: none; } }
+</style>
+</head>
+<body>
+<main id="deck">
+  <h1 id="title"></h1>
+  <svg id="art" role="img"></svg>
+  <section id="txt" aria-live="polite"></section>
+  <nav><button id="prev">הקודם</button><span id="count"></span><button id="next">הבא</button></nav>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const C = { a: '#d9480f', b: '#1c6fd1', c: '#2b8a3e', ink: '#1b2538' };
+const fr = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const m = s => `<span class="m">${s}</span>`;
+const eq = s => `<span class="eq">${s}</span>`;
+const sp = (c, s) => `<span class="${c}">${s}</span>`;
+const when = (k, s) => `<div class="${step >= k ? '' : 'hide'}">${s}</div>`;
+let id = 0, step = 0, zoom = 1, wide = 1, high = 1, N = false;      // N = phone held upright
+
+// ---------- the photo. Units = cm on the phone: player 3, basket 5, distance 12. Floor at y = 0 ----------
+const PW = 14.6, PH = 7.7, X0 = 1.3, FL = 1.4;      // photo size; pole x; floor strip height
+function player() {                                   // drawn 180 units tall, feet at (0,0), facing left
+  return `<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9,-86 L18,-46 L20,-6" stroke="#8a5a3b" stroke-width="15"/>
+    <path d="M2,-86 L-8,-46 L0,-6" stroke="#a56c47" stroke-width="15"/>
+    <path d="M9,-86 L15,-58 M2,-86 L-4,-58" stroke="#c92a2a" stroke-width="23"/>
+    <path d="M20,-5 L10,-5 M0,-5 L-11,-5" stroke="#fff" stroke-width="10"/>
+    <path d="M6,-134 L6,-92" stroke="#fff" stroke-width="32"/>
+    <path d="M12,-140 L-8,-150 L-14,-188" stroke="#8a5a3b" stroke-width="10"/>
+    <path d="M-2,-139 L-22,-154 L-17,-188" stroke="#a56c47" stroke-width="11"/></g>
+    <circle cx="4" cy="-166" r="14" fill="#a56c47"/><path d="M-9,-171 A14 14 0 0 1 18,-166 Q8,-172 -9,-171Z" fill="#231a15"/>
+    <circle cx="-20" cy="-205" r="13" fill="#ee6a10"/><path d="M-33,-205 H-7 M-20,-218 V-192" stroke="#7a3208" stroke-width="1.6" fill="none"/>`;
+}
+function photo(u, sx = 1) {                           // u = px per cm; origin = top-left corner of the photo
+  const k = u * 3 / 180;
+  return `<g transform="scale(${sx},1)">
+    <rect width="${PW * u}" height="${PH * u}" fill="#24406b"/>
+    <path d="M0,${2.4 * u} H${PW * u} M0,${4.2 * u} H${PW * u}" stroke="#2f4f80" stroke-width="${.06 * u}"/>
+    <rect y="${(PH - FL) * u}" width="${PW * u}" height="${FL * u}" fill="#dd9550"/>
+    <path d="M0,${(PH - .45) * u} H${PW * u}" stroke="#c57d3b" stroke-width="${.05 * u}"/>
+    <g transform="translate(${X0 * u},${(PH - FL) * u}) scale(${u})">
+      <path d="M0,.06 V-5.3" stroke="#aeb8c8" stroke-width=".2"/><path d="M-.45,0 H.45" stroke="#aeb8c8" stroke-width=".24"/>
+      <path d="M.2,-4.8 V-6" stroke="#fff" stroke-width=".14"/><path d="M.2,-5 H1.05" stroke="#ee6a10" stroke-width=".13"/>
+      <path d="M.36,-4.95 L.5,-4.3 M.62,-4.95 V-4.3 M.95,-4.95 L.8,-4.3 M.4,-4.72 H.9 M.46,-4.5 H.84" stroke="#fff" stroke-width=".035" fill="none"/>
+    </g>
+    <g transform="translate(${(X0 + 12) * u},${(PH - FL) * u}) scale(${k})">${player()}</g></g>`;
+}
+function bar(x, y1, y2, txt, side = 1, col = '#ffe066') {   // height marker
+  return `<path d="M${x - 8},${y1} H${x + 8} M${x},${y1} V${y2} M${x - 8},${y2} H${x + 8}" stroke="${col}" stroke-width="4" fill="none"/>
+    <text class="he" x="${x + side * 14}" y="${(y1 + y2) / 2 + 9}" text-anchor="${side > 0 ? 'end' : 'start'}" font-size="28" fill="${col}">${txt}</text>`;
+}
+function hbar(x1, x2, y, txt, col = '#fff') {
+  return `<path d="M${x1},${y - 8} V${y + 8} M${x1},${y} H${x2} M${x2},${y - 8} V${y + 8}" stroke="${col}" stroke-width="4" fill="none"/>
+    <text class="he" x="${(x1 + x2) / 2}" y="${y - 12}" text-anchor="middle" font-size="28" fill="${col}">${txt}</text>`;
+}
+function phone(u, inner) {
+  return `<rect x="-26" y="-14" width="${PW * u + 52}" height="${PH * u + 28}" rx="26" fill="#1b2538"/>${photo(u)}${inner}`;
+}
+
+// ---------- triangles. pts = [A,B,C] in px; sides AB, BC, AC ----------
+function tri(P, names, len, o = {}) {
+  const [A, B, D] = P, G = [(A[0] + B[0] + D[0]) / 3, (A[1] + B[1] + D[1]) / 3], cols = [C.a, C.b, C.c];
+  const seg = [[A, B], [B, D], [A, D]], on = o.on ?? [1, 1, 1];
+  let s = o.fill === false ? '' : `<path d="M${A}L${B}L${D}Z" fill="${o.fill || '#f3f5f9'}"/>`;
+  seg.forEach(([p, q], i) => {
+    s += `<path d="M${p}L${q}" stroke="${on[i] ? cols[i] : '#b9c0cc'}" stroke-width="${o.w || 6}" stroke-linecap="round"/>`;
+    if (!len || len[i] == null) return;
+    const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    let nx = (q[1] - p[1]) / L, ny = -(q[0] - p[0]) / L;
+    if ((mx + nx - G[0]) ** 2 + (my + ny - G[1]) ** 2 < (mx - G[0]) ** 2 + (my - G[1]) ** 2) { nx = -nx; ny = -ny; }
+    const d = o.d || 28;
+    s += `<text x="${mx + nx * d}" y="${my + ny * d + 10}" text-anchor="middle" font-size="${o.fs || 30}" font-weight="700" fill="${o.lc || (len[i] === '?' ? '#c92a2a' : cols[i])}">${len[i]}</text>`;
+  });
+  if (names) P.forEach((p, i) => {
+    const dx = p[0] - G[0], dy = p[1] - G[1], L = Math.hypot(dx, dy);
+    s += `<text x="${p[0] + dx / L * 26}" y="${p[1] + dy / L * 26 + 10}" text-anchor="middle" font-size="32" font-weight="700" fill="${o.lc || C.ink}">${names[i]}</text>`;
+  });
+  return s;
+}
+const court = (x, y, u, k) => [[x, y - 5 * k * u], [x, y], [x + 12 * k * u, y]];   // right triangle of the shot, scale k
+const sharp = (x, y, u) => [[x + 3 * u, y - Math.sqrt(216) * u], [x, y], [x + 18 * u, y]]; // sides 15, 18, 21
+const names2 = `${m('△ABC ~ △DEF')}`;
+
+const S = [
+  { t: 'כמה גבוה הסל?', n: 1, box: [40, 88, 1200, 545], v: '0 0 1200 545', art() {
+      return `<g transform="scale(1)"><clipPath id="cp"><rect width="1200" height="545" rx="22"/></clipPath><g clip-path="url(#cp)"><g transform="translate(-1,-8)">${photo(82.3)}</g></g></g>
+        <g class="${step && !N ? '' : 'hide'}"><rect x="420" y="190" width="420" height="120" rx="18" fill="#fff"/>
+        <text class="he" x="630" y="240" text-anchor="middle" font-size="32" fill="${C.ink}">יש לנו רק תמונה בטלפון.</text>
+        <text class="he" x="630" y="284" text-anchor="middle" font-size="32" fill="${C.ink}">כל אחד רושם ניחוש.</text></g>`; },
+    html: () => N ? when(1, '<p class="big box" style="text-align:center">יש לנו רק תמונה בטלפון.<br>כל אחד רושם ניחוש.</p>') : '' },
+
+  { t: 'מודדים בתמונה, מחשבים במציאות', n: 7, box: [40, 110, 690, 420], tx: [760, 100, 472], v: '-30 -20 690 420', art() {
+      const u = 43, y = (PH - FL) * u, xp = (X0 + 12) * u;
+      return phone(u, bar(xp - 48, y - 3 * u, y, '3 ס״מ', -1) + bar(X0 * u + 62, y - 5 * u, y, '5 ס״מ', 1) +
+        (step >= 5 ? hbar(X0 * u, xp, y + 38, '12 ס״מ') : '')); },
+    html: () => `<table><tr><th></th><th>בתמונה</th><th>במציאות</th></tr>
+        <tr><th>השחקן</th><td class="n">3 ס״מ</td><td class="n"><span class="${step >= 1 ? '' : 'hide'}">180 ס״מ</span></td></tr>
+        <tr><th>הסל</th><td class="n">5 ס״מ</td><td class="n">${step >= 3 ? '300 ס״מ' : '<span class="q">?</span>'}</td></tr>
+        ${step >= 5 ? `<tr><th>המרחק</th><td class="n">12 ס״מ</td><td class="n">${step >= 6 ? '720 ס״מ' : '<span class="q">?</span>'}</td></tr>` : ''}</table>
+      ${step < 5 ? when(2, `<p style="margin-top:14px">פי כמה המציאות גדולה מהתמונה?</p>${eq(fr('180', '3') + ' = 60')}`) : ''}
+      ${step === 3 || step === 4 ? eq('5 · 60 = 300') : ''}${step === 4 ? '<p class="box">הגובה הרשמי של סל: 305 ס״מ. קרוב מאוד!</p>' : ''}
+      ${step >= 5 ? '<p class="box" style="margin-top:16px">קו השלוש נמצא במרחק 675 ס״מ מהסל.<br><b>השחקן זורק ל־2 או ל־3?</b></p>' : ''}
+      ${step >= 6 ? eq('12 · 60 = 720') : ''}${step >= 7 ? '<p class="big" style="text-align:center">רחוק יותר מהקו. זריקה ל־3!</p>' : ''}` },
+
+  { t: 'מגדילים את התמונה. מה משתנה, ומה לא?', n: 1, box: [40, 100, 700, 530], tx: [765, 110, 470], v: '0 0 700 530', nv: '0 60 700 380', art() {
+      const u = 28 * zoom, y = (PH - FL) * u, xp = (X0 + 12) * u;
+      return `<g transform="translate(${(700 - PW * u) / 2},${(500 - PH * u) / 2})">${photo(u)}</g>`; },
+    html: () => { const f = v => String(Math.round(v * 10) / 10);
+      return `<label class="sl" for="zoom">גודל <input id="zoom" type="range" min="0.5" max="1.6" step="0.1" value="${zoom}"></label>
+        <table><tr><th></th><th>במקור</th><th>עכשיו</th><th>פי כמה</th></tr>
+        <tr><th>השחקן</th><td class="n">3</td><td class="n" id="z1">${f(3 * zoom)}</td><td class="n a" id="z2">${f(zoom)}</td></tr>
+        <tr><th>הסל</th><td class="n">5</td><td class="n" id="z3">${f(5 * zoom)}</td><td class="n a" id="z4">${f(zoom)}</td></tr>
+        <tr><th>המרחק</th><td class="n">12</td><td class="n" id="z5">${f(12 * zoom)}</td><td class="n a" id="z6">${f(zoom)}</td></tr></table>
+        ${when(1, `<p class="box" style="margin-top:20px"><b>האורכים משתנים.</b><br>אבל כל האורכים גדלים או קטנים <b>באותו יחס</b>.</p>`)}`; },
+    wire() { $('zoom').oninput = e => { zoom = +e.target.value; const f = v => String(Math.round(v * 10) / 10);
+      $('z1').textContent = f(3 * zoom); $('z3').textContent = f(5 * zoom); $('z5').textContent = f(12 * zoom); $('z2').textContent = $('z4').textContent = $('z6').textContent = f(zoom); $('art').innerHTML = S[id].art(); }; } },
+
+  { t: 'מותחים רק לרוחב, או רק לגובה. מה התקלקל?', n: 3, box: [40, 100, 700, 530], tx: [765, 100, 470], v: '0 0 700 530', nv: '0 60 700 380', art() {
+      const u = 26, w = PW * u, h = PH * u;
+      return `<g transform="translate(${(700 - w * wide) / 2},${(500 - h * high) / 2}) scale(${wide},${high})">${photo(u)}</g>`; },
+    html: () => `<label class="sl" for="wide">רוחב <input id="wide" type="range" min="0.4" max="1.8" step="0.1" value="${wide}"></label>
+        <label class="sl" for="high">גובה <input id="high" type="range" min="0.4" max="1.8" step="0.1" value="${high}"></label>
+        <table><tr><th></th><th>במקור</th><th>עכשיו</th><th>פי כמה</th></tr>
+        ${[['השחקן', 3], ['הסל', 5], ['המרחק', 12]].map(([n, v], i) => `<tr><th>${n}</th><td class="n">${v}</td><td class="n" id="n${i}"></td><td class="n" id="k${i}"></td></tr>`).join('')}</table>
+        ${step === 1 ? '<p style="margin-top:14px"><b>רק לרוחב:</b> המרחק השתנה. הגבהים לא.</p>' : ''}
+        ${step === 2 ? '<p style="margin-top:14px"><b>רק לגובה:</b> הגבהים השתנו. המרחק לא.</p>' : ''}
+        ${step === 3 ? '<p class="box" style="margin-top:14px"><b>במתמטיקה:</b> שתי צורות <b>דומות</b> אם כל האורכים גדלו או קטנו באותו יחס.</p>' : ''}`,
+    wire() {
+      const f = v => String(Math.round(v * 10) / 10);
+      const show = () => { [3, 5, 12].forEach((v, i) => { const k = i < 2 ? high : wide; $('n' + i).textContent = f(v * k); $('k' + i).textContent = f(k); $('k' + i).className = 'n ' + (i < 2 ? 'b' : 'a'); }); $('art').innerHTML = S[id].art(); };
+      $('wide').oninput = e => { wide = +e.target.value; show(); }; $('high').oninput = e => { high = +e.target.value; show(); }; show(); } },
+
+  { t: () => step < 3 ? 'מותחים קווים בתוך התמונה' : step < 4 ? 'התמונה נעלמה. נשארו שני משולשים' : 'וגם במציאות יש אותו משולש', n: 4, box: [30, 110, 1220, 500], v: '0 0 1220 500', nv: '0 0 700 620', art() {
+      if (step === 4) {
+        const y = 320, he = (x, yy, t, c = C.ink, z = 28) => `<text class="he" x="${x}" y="${yy}" text-anchor="middle" font-size="${z}" fill="${c}">${t}</text>`;
+        if (N) return tri(court(90, 110, 12, 1), null, ['5', '12', '13'], { w: 5, d: 24, fs: 28 }) + tri(court(90, 290, 12, 2), null, ['10', '24', '26'], { d: 28 }) + tri(court(90, 535, 34, 1), null, ['300', '720', '780'], { d: 38, fs: 32 }) +
+          he(590, 90, 'בטלפון') + he(590, 230, 'מוגדלת') + he(590, 272, 'פי 2', '#d9480f', 34) + he(590, 400, 'במציאות') + he(590, 442, 'פי 60', '#d9480f', 34) + he(294, 612, '(לא מצויר בגודל אמיתי)', '#5a6477', 24);
+        return tri(court(70, y, 13, 1), null, ['5', '12', '13'], { w: 5, d: 24, fs: 27 }) + tri(court(330, y, 13, 2), null, ['10', '24', '26'], { d: 28 }) + tri(court(740, y, 37, 1), null, ['300', '720', '780'], { d: 36 }) +
+          he(148, 70, 'בטלפון') + he(486, 70, 'מוגדלת') + he(960, 70, 'במציאות') + he(486, 420, 'פי 2', '#d9480f', 34) + he(960, 420, 'פי 60', '#d9480f', 34) + he(960, 462, '(לא מצויר בגודל אמיתי)', '#5a6477', 22);
+      }
+      const u = N ? 22 : 26, k = 2, op = step >= 3 ? 0 : 1, w1 = PW * u;
+      const [bX, bY, sX, sY] = N ? [29, 268, 190, 42] : [20, 60, w1 * k + 50, 60 + PH * u];     // corners of the big and the small photo
+      const at = (x, y, k) => court(x + X0 * u * k, y + (PH - FL) * u * k, u, k), lb = (x, y, t, c = '') => `<text class="he ${c}" x="${x}" y="${y}" text-anchor="middle" font-size="28" fill="${C.ink}">${t}</text>`;
+      return `<g class="mv" style="opacity:${step >= 2 ? op : 0}" transform="translate(${bX},${bY})">${photo(u * k)}</g>
+        <g class="mv" style="opacity:${op}" transform="translate(${sX},${sY})">${photo(u)}</g>
+        ${step >= 1 ? tri(at(sX, sY, 1), op ? null : ['D', 'E', 'F'], ['5', '12', '13'], { fill: op ? false : '#f3f5f9', lc: op ? '#fff' : null, d: N ? 17 : 20, fs: 25, w: 5 }) : ''}
+        ${step >= 2 ? tri(at(bX, bY, k), op ? null : ['A', 'B', 'C'], ['10', '24', '26'], { fill: op ? false : '#f3f5f9', lc: op ? '#fff' : null, d: 26 }) : ''}
+        <g class="${op ? '' : 'hide'}">${lb(sX + w1 / 2, sY - 14, 'התמונה בטלפון')}${lb(bX + w1 * k / 2, bY - 16, 'אותה תמונה, מוגדלת', step >= 2 ? '' : 'hide')}</g>`; } },
+
+  { t: 'מה קרה לזוויות?', n: 4, box: [40, 100, 1200, 400], v: '0 0 1200 400', nv: '20 20 730 560', art() {
+      const u = 26, x = 70, y = 330, pos = [N ? [225, 535] : [840, 330], [x, y - 5 * u], [x, y], [x + 12 * u, y]][Math.min(step, 3)];
+      return tri(court(x, y, u, 2), ['A', 'B', 'C'], null) + `<g class="mv" style="transform:translate(${pos[0]}px,${pos[1]}px)">${tri(court(0, 0, u, 1), step ? null : ['D', 'E', 'F'], null, { fill: '#ffe06699' })}</g>`; },
+    tx: [48, 510, 1184], html: () => ['<p class="big">מניחים את המשולש הקטן על הגדול, פינה אחרי פינה.</p>', `<p class="big">הזווית D שווה לזווית A.</p>`, `<p class="big">הזווית E שווה לזווית B.</p>`, `<p class="big">הזווית F שווה לזווית C.</p>`,
+      `<p class="big box">הצלעות גדלו פי 2, אבל הזוויות לא השתנו.</p>`][step] },
+
+  { t: 'משווים צלע לצלע', n: 5, box: [40, 90, 1200, 300], v: '0 0 1200 300', nv: '0 0 640 500', art() {
+      const on = step >= 4 || step === 0 ? [1, 1, 1] : [step === 1, step === 2, step === 3];
+      return tri(court(70, 250, 21, 2), ['A', 'B', 'C'], ['10', '24', '26'], { on }) + tri(N ? court(196, 455, 21, 1) : court(790, 250, 21, 1), ['D', 'E', 'F'], ['5', '12', '13'], { on, w: 5, d: 24, fs: 28 }); },
+    tx: [48, 400, 1184], html: () => step === 0 && N ? '<p class="big">פי כמה גדולה כל צלע מהצלע המתאימה לה?</p>' : step < 4 ? `<div style="display:flex;flex-direction:${N ? 'column' : 'row'};justify-content:space-around;direction:ltr">
+        ${when(1, eq(sp('a', fr('AB', 'DE') + ' = ' + fr('10', '5') + ' = 2')))}${when(2, eq(sp('b', fr('BC', 'EF') + ' = ' + fr('24', '12') + ' = 2')))}${when(3, eq(sp('c', fr('AC', 'DF') + ' = ' + fr('26', '13') + ' = 2')))}</div>
+        ${step === 0 ? '<p class="big">פי כמה גדולה כל צלע מהצלע המתאימה לה?</p>' : ''}`
+      : `<div style="font-size:1.25em">${eq(`<span style="font-size:1.35em">${sp('a', fr('AB', 'DE'))} = ${sp('b', fr('BC', 'EF'))} = ${sp('c', fr('AC', 'DF'))}</span>`)}</div>
+        ${when(5, `<p class="box" style="text-align:center"><b>במתמטיקה:</b> המשולשים <b>דומים</b>. כותבים: ${names2}</p>`)}` },
+
+  { t: 'איך כותבים את היחסים בלי להתבלבל?', n: 3, box: [140, 95, 1000, 270], v: '0 0 1000 270', nv: '65 10 875 190', art() {
+      const L = (x, t) => `<text x="${x}" y="150" text-anchor="middle" font-size="76" fill="${C.ink}">${t}</text>`;
+      const half = x => { const p = [x, x + 95, x + 190];
+        return (step >= 1 ? `<path d="M${p[0] - 18},172 V186 H${p[1] - 6} V172" stroke="${C.a}" stroke-width="7" fill="none"/>` : '') +
+          (step >= 2 ? `<path d="M${p[1] + 6},172 V186 H${p[2] + 18} V172" stroke="${C.b}" stroke-width="7" fill="none"/>` : '') +
+          (step >= 3 ? `<path d="M${p[0]},82 Q${p[1]},-14 ${p[2]},82" stroke="${C.c}" stroke-width="7" fill="none" stroke-linecap="round"/>` : ''); };
+      return L(110, '△') + L(195, 'K') + L(290, 'L') + L(385, 'M') + L(500, '~') + L(615, '△') + L(700, 'X') + L(795, 'Y') + L(890, 'Z') + half(195) + half(700); },
+    tx: [140, 335, 1000], html: () => `<div style="display:flex;direction:ltr;align-items:flex-end;justify-content:center;gap:${N ? 8 : 34}px;font-size:${N ? 25 : 30}px">
+      ${[['a', 'שתי הראשונות', 'KL', 'XY'], ['b', 'שתי האחרונות', 'LM', 'YZ'], ['c', 'שפגאט', 'KM', 'XZ']].map(([c, n, p, q], i) =>
+        `${i ? `<span class="m" style="font-size:${N ? 40 : 52}px;padding-bottom:${N ? 24 : 36}px">=</span>` : ''}<div style="text-align:center;width:${N ? 172 : 230}px"><p class="${c}" style="direction:rtl;font-weight:800;margin:0 0 10px">${n}</p><span class="m ${c}" style="font-size:${N ? 48 : 56}px">${step > i ? fr(p, q) : fr('?', '?')}</span></div>`).join('')}</div>
+      ${when(3, '<p style="text-align:center;margin-top:26px">שפגאט: האות הראשונה והאחרונה, אלה שבצדדים.</p>')}` },
+
+  { t: 'זה לא יצור חדש. אלה שלוש משוואות רגילות', n: 4, box: [0, 0, 10, 10], v: '0 0 10 10', art: () => '', tx: [60, 105, 1160],
+    html: () => { const R = [sp('a', fr('AB', 'DE')), sp('b', fr('BC', 'EF')), sp('c', fr('AC', 'DF'))];
+      return `${eq(`<span style="font-size:1.6em">${R.join(' = ')}</span>`)}
+      <div style="display:flex;direction:ltr;flex-direction:${N ? 'column' : 'row'};justify-content:space-between;gap:${N ? 16 : 24}px;margin-top:${N ? 24 : 44}px">
+      ${[[0, 1], [1, 2], [0, 2]].map(([i, j], k) => `<div class="box ${step > k ? '' : 'hide'}" style="flex:1">${eq(`<span style="font-size:1.25em">${R[i]} = ${R[j]}</span>`)}</div>`).join('')}</div>
+      ${when(4, '<p class="big" style="text-align:center;margin-top:30px">בכל פעם בוחרים משוואה אחת: זו שיש בה רק נעלם אחד.</p>')}`; } },
+
+  { t: 'דוגמה: מוצאים צלעות חסרות', n: 5, box: [560, 95, 690, 520], v: '0 0 690 520', nv: '0 20 690 335', art() {
+      return tri(sharp(50, 310, 17), ['A', 'B', 'C'], ['15', '18', step >= 4 ? '21' : '?']) + tri(sharp(N ? 450 : 430, N ? 310 : 475, 17 * 2 / 3), ['P', 'Q', 'R'], ['10', step >= 3 ? '12' : '?', '14'], { w: 5 }); },
+    tx: [48, 85, 520], html: () => `<p style="margin:0 0 4px">נתון: ${m('△ABC ~ △PQR')}</p><p style="margin:0">מצאו את האורכים של ${m('QR')} ושל ${m('AC')}.</p>
+      ${when(1, eq(`${sp('a', fr('AB', 'PQ'))} = ${sp('b', fr('BC', 'QR'))} = ${sp('c', fr('AC', 'PR'))}`))}
+      ${when(2, eq(`${sp('a', fr('15', '10'))} = ${sp('b', fr('18', 'QR'))} = ${sp('c', fr('AC', '14'))}`))}
+      <div style="display:flex;direction:ltr;justify-content:space-around">${when(3, eq(`<span style="font-size:29px">` + sp('b', `${fr('15', '10')} = ${fr('18', 'QR')}<br>15 · QR = 180<br><b>QR = 12</b>`) + '</span>'))}${when(4, eq(`<span style="font-size:29px">` + sp('c', `${fr('15', '10')} = ${fr('AC', '14')}<br>10 · AC = 210<br><b>AC = 21</b>`) + '</span>'))}</div>
+      ${when(5, `<p style="text-align:center;margin:4px 0 0">בדיקה: ${m(fr('15', '10') + ' = ' + fr('18', '12') + ' = ' + fr('21', '14') + ' = 1.5')}</p>`)}` },
+
+  { t: 'נכון או לא נכון?', n: 2, box: [660, 100, 590, 500], v: '0 0 690 520', nv: '0 20 690 335', art() {
+      return tri(sharp(50, 310, 17), ['A', 'B', 'C'], ['15', '18', null]) + tri(sharp(N ? 450 : 430, N ? 310 : 475, 17 * 2 / 3), ['P', 'Q', 'R'], ['10', '13?', null], { w: 5 }); },
+    tx: [48, 110, 590], html: () => `<p class="big">תלמיד אמר:</p><div class="${step ? 'wrong' : 'box'}"><p>מ־15 ל־10 ירדנו 5.</p><p style="margin:0">אז גם מ־18 יורדים 5, ויוצא 13.</p></div>
+      ${when(1, `<div style="margin-top:20px">${eq(fr('15', '10') + ' = 1.5')}${eq(fr('18', '13') + ' ≈ 1.38')}</div>`)}
+      ${when(2, '<p class="box"><b>היחסים לא שווים, אז זה לא נכון.</b><br>בדמיון כופלים או מחלקים. לא מוסיפים ולא מורידים.</p>')}` },
+
+  { t: 'עכשיו אתם', n: 0, box: [690, 130, 540, 420], v: '0 0 690 520', nv: '0 20 690 335', art() {
+      return tri(sharp(50, 310, 17), ['A', 'B', 'C'], null) + tri(sharp(N ? 450 : 430, N ? 310 : 475, 17 * 2 / 3), ['D', 'E', 'F'], null, { w: 5 }); },
+    tx: [48, 120, 640], html: () => `<p class="big" style="font-size:42px">בספר: עמוד 123, תרגילים 1 ו־2</p>
+      <div class="box" style="margin-top:26px"><p><b>1.</b> שתי הראשונות, שתי האחרונות, שפגאט:</p>
+      ${eq(`${sp('a', fr('AB', 'DE'))} = ${sp('b', fr('BC', 'EF'))} = ${sp('c', fr('AC', 'DF'))}`)}
+      <p><b>2.</b> מציבים את המספרים שנתונים.</p><p style="margin:0"><b>3.</b> בוחרים משוואה אחת עם נעלם אחד, ופותרים.</p></div>` },
+];
+
+function draw() {
+  const s = S[id], a = $('art'), [x, y, w, h] = s.box;
+  $('title').textContent = typeof s.t === 'function' ? s.t() : s.t;
+  const vb = N && s.nv || s.v, [,, vw, vh] = vb.split(' ');
+  a.setAttribute('viewBox', vb); a.setAttribute('aria-label', $('title').textContent);
+  a.style.cssText = (N ? (+vw > 10 ? `height:${592 * vh / vw}px` : 'display:none') : `left:${x}px;top:${y}px;width:${w}px;height:${h}px`) + `;touch-action:${id === 2 || id === 3 ? 'none' : 'manipulation'}`;
+  if (id === 5 && a.dataset.id === '5' && step) {      // keep the small triangle in the DOM so that it slides
+    const g = a.querySelector('.mv'), tmp = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    tmp.innerHTML = s.art(); g.querySelectorAll('text').forEach(t => t.remove()); g.style.transform = tmp.querySelector('.mv').style.transform;
+  } else a.innerHTML = s.art();
+  a.dataset.id = id;
+  const t = $('txt'); t.innerHTML = s.html ? s.html() : '';
+  t.style.cssText = ''; if (s.tx && !N) { t.style.left = s.tx[0] + 'px'; t.style.top = s.tx[1] + 'px'; t.style.width = s.tx[2] + 'px'; }
+  s.wire?.();
+  $('count').textContent = `${id + 1} מתוך ${S.length}`;
+  $('prev').disabled = !id && !step; $('next').disabled = id === S.length - 1 && step === S[id].n;
+  if (N) $('deck').scrollTop = step ? 1e4 : 0;      // on a short screen, show what was just added
+  try { history.replaceState(null, '', '#s' + (id + 1)); } catch {}
+}
+function go(d) {
+  if (d > 0) { if (step < S[id].n) step++; else if (id < S.length - 1) { id++; step = 0; } }
+  else if (step) step--; else if (id) { id--; step = S[id].n; }
+  if (id === 3) [wide, high] = [[1, 1], [1.8, 1], [1, 1.8], [1, 1.8]][step];   // each explanation starts from its own stretch
+  draw();
+}
+function fit() {
+  const was = N; N = innerWidth < innerHeight;
+  const W = N ? 640 : 1280, k = N ? Math.min(innerWidth / 640, innerHeight / 900) : Math.min(innerWidth / 1280, innerHeight / 720), H = N ? innerHeight / k : 720;
+  document.body.classList.toggle('narrow', N); $('deck').style.height = H + 'px';
+  $('deck').style.transform = `translate(${(innerWidth - W * k) / 2}px,${(innerHeight - H * k) / 2}px) scale(${k})`;
+  if (was !== N) { $('art').dataset.id = ''; draw(); }
+}
+function fromHash() { const q = /^#s(\d+)$/.exec(location.hash); if (q && S[q[1] - 1] && q[1] - 1 !== id) { id = q[1] - 1; step = 0; draw(); } }
+$('next').onclick = () => go(1); $('prev').onclick = () => go(-1);
+addEventListener('keydown', e => {
+  if (e.target.type === 'range' && e.key.startsWith('Arrow')) return;
+  if (e.target.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return;
+  if (['ArrowLeft', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(1); }
+  if (['ArrowRight', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(-1); }
+});
+addEventListener('pointerup', e => { if (e.target.type === 'range') e.target.blur(); });   // the clicker keeps working after a drag
+// two fingers on the picture move the sliders: slide 3 zooms, slide 4 stretches along one axis (the one the fingers move in)
+const fingers = new Map(); let pinch = null;
+const spread = () => { const [p, q] = [...fingers.values()]; return [Math.abs(p.x - q.x), Math.abs(p.y - q.y)]; };
+$('art').addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch' || fingers.size === 2 || (id !== 2 && id !== 3)) return;
+  $('art').setPointerCapture(e.pointerId); fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (fingers.size === 2) pinch = { id, s: spread(), zoom, wide, high, axis: null };
+});
+$('art').addEventListener('pointermove', e => {
+  if (!fingers.has(e.pointerId)) return;
+  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (!pinch || fingers.size < 2 || pinch.id !== id) return;
+  const [x, y] = spread(), dx = x - pinch.s[0], dy = y - pinch.s[1], set = (n, v) => { $(n).value = v; $(n).dispatchEvent(new Event('input')); };
+  if (id === 2) return set('zoom', pinch.zoom * Math.hypot(x, y) / Math.max(40, Math.hypot(...pinch.s)));
+  if (!pinch.axis && Math.max(Math.abs(dx), Math.abs(dy)) > 14) pinch.axis = Math.abs(dx) > Math.abs(dy) ? 'wide' : 'high';
+  const k = $('art').getBoundingClientRect().width / 700 * 26;      // screen pixels per picture unit
+  if (pinch.axis === 'wide') set('wide', pinch.wide + dx / (PW * k));
+  if (pinch.axis === 'high') set('high', pinch.high + dy / (PH * k));
+});
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (fingers.delete(e.pointerId)) pinch = null; });
+addEventListener('resize', fit); addEventListener('hashchange', fromHash);
+fromHash(); fit(); draw();
+}
+</script>
+</body>
+</html>
